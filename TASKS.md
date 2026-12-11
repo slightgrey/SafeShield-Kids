@@ -48,11 +48,11 @@ Test phone: POCO X7 Pro, HyperOS 4 / Android 17. Its mobile data is IPv6-only (4
 - [ ] 7.5 Self-test (FR-23) with `blocked.kidshield.test`; icon hidden only if it passes. *(Built. Confirm the self-test passes on the POCO.)*
 
 ## Phase 8 — Updates
-- [x] 8.1 JobScheduler weekly blocklist download (HTTPS only), validate (≥ 10k domains and ≥ half the current list), swap atomically, keep the old list on failure. *(End-to-end test needs the hosted file from 8.2.)*
-- [ ] 8.2 Publish `blocklist.txt` + the APK as GitHub release assets (slightgrey/KidShield) and list the app on android.vincelayte.me. The app downloads `releases/latest/download/blocklist.txt`, so every release must attach it.
+- [x] 8.1 JobScheduler weekly blocklist download (HTTPS only), validate (≥ 10k domains and ≥ half the current list), swap atomically, keep the old list on failure. *(Tested end to end against the v1.0.0 release.)*
+- [x] 8.2 Publish `blocklist.txt` + the APK as GitHub release assets (slightgrey/KidShield) and list the app on android.vincelayte.me. The app downloads `releases/latest/download/blocklist.txt`, so every release must attach it. *(v1.0.0 released; app page https://android.vincelayte.me/app/kidshield/ in Security & privacy + Tools. Update tested on the POCO: "Updated: 467630 domains".)*
 
 ## Phase 9 — Release & QA
 - [x] 9.1 R8/minify + shrink resources. *(Release APK 2.3 MB.)*
 - [ ] 9.2 Test matrix: Chrome ✔, Firefox, Samsung Internet, an in-app browser (Facebook/Messenger), YouTube app — on Wi-Fi and mobile data.
 - [ ] 9.3 24 h soak test on the POCO: reboot, idle overnight, battery check.
-- [ ] 9.4 `INSTALL.md` written ✔. Publish the signed APK (with 8.2).
+- [x] 9.4 `INSTALL.md` written; signed APK published as GitHub release v1.0.0.
