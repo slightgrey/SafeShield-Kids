@@ -1,6 +1,14 @@
 # Changelog
 
-Versions follow [Semantic Versioning](https://semver.org/). Each release is tagged `vX.Y.Z` on GitHub and ships `KidShield-vX.Y.Z.apk` and `blocklist.txt`. `versionCode` goes up by 1 for every release.
+Versions follow [Semantic Versioning](https://semver.org/). Each release is tagged `vX.Y.Z` on GitHub and ships `KidShield-vX.Y.Z.apk`, `blocklist.txt` and (from 1.1.0) `adblock.txt`. `versionCode` goes up by 1 for every release.
+
+## 1.1.0 — 2026-12-11
+
+- **Ad blocking (optional, off by default).** Turn it on in Settings or at the end of setup. It blocks about 105,000 ad and tracking domains (StevenBlack unified hosts + OISD small): ads in many games and apps, and on websites. It can't block YouTube ads, rewarded ads in games stop giving rewards, and sponsored links in Google search may not open. The ad list updates weekly with the blocklist.
+- **In-app updates.** Parents can check for and install new versions from the new **About & updates** screen. The APK is downloaded from GitHub, its SHA-256 must match the checksum GitHub publishes, and Android asks to confirm. KidShield also checks weekly and shows a notification when a new version is out.
+- **Credits** for the blocklists and DNS services, with links to the source code and website.
+- **New look:** a green header with a status pill, cards, number tiles on the dashboard, rounded buttons, and a step progress bar in setup. Follows the phone's light or dark mode.
+- The dashboard shows ads blocked today when ad blocking is on.
 
 ## 1.0.1 — 2026-12-11
 

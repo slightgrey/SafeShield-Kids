@@ -56,3 +56,10 @@ Test phone: POCO X7 Pro, HyperOS 4 / Android 17. Its mobile data is IPv6-only (4
 - [ ] 9.2 Test matrix: Chrome ✔, Firefox, Samsung Internet, an in-app browser (Facebook/Messenger), YouTube app — on Wi-Fi and mobile data.
 - [ ] 9.3 24 h soak test on the POCO: reboot, idle overnight, battery check.
 - [x] 9.4 `INSTALL.md` written; signed APK published as GitHub release v1.0.0.
+
+## Phase 10 — v1.1.0: ad blocking, in-app updates, credits
+- [x] 10.1 Ad list `adblock.txt` (StevenBlack unified + OISD small, ~105k domains) built by `tools/build_blocklist.py`; never blocks github.com / githubusercontent.com / vincelayte.me. `Verdict.BlockAd`, separate "ads blocked today" counter. Off by default; switch in Settings and at the end of setup. Weekly update downloads `adblock.txt` next to `blocklist.txt` while it's on.
+- [x] 10.2 Phone test: ad blocking off → ad domains resolve normally; on → the POCO counted 26 blocked ad lookups within minutes, list 105,236 domains. *(Still to try: a game with banner ads.)*
+- [x] 10.5 New look: green header with status pill, cards, stat tiles, pill buttons, setup progress bar; light/dark from the phone. Font weight via the 'wght' axis (HyperOS's MiSans ignores bold styles). Store screenshots retaken with `-Pscreenshots=true`.
+- [x] 10.3 About & updates screen (PIN-protected): version, check/install from GitHub releases (SHA-256 must match the asset digest; package name + higher versionCode checked; PackageInstaller session, Android confirms), credits and licences. Weekly job + daily dashboard check; one notification per new version.
+- [ ] 10.4 Phone test of the in-app install path: needs a release newer than the installed one (first real test: 1.1.0 → next version).

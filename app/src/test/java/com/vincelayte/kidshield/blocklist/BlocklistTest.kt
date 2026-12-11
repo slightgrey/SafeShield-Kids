@@ -106,4 +106,21 @@ class BlocklistTest {
         assertEquals(Verdict.Rewrite(SafeSearch.YOUTUBE_SAFE), policy.decide("youtubei.googleapis.com"))
         assertEquals(Verdict.Forward, policy.decide("www.youtube.com", paused = true))
     }
+
+    @Test fun adBlocking() {
+        val withAds = FilterPolicy(
+            main = set("bad.com"),
+            customBlock = emptySet(),
+            allow = setOf("ok.ads.net"),
+            safeSearch = SafeSearch(listOf("google.com")),
+            ads = set("ads.net", "doubleclick.net"),
+        )
+        assertEquals(Verdict.BlockAd, withAds.decide("googleads.g.doubleclick.net"))
+        assertEquals(Verdict.BlockAd, withAds.decide("ads.net"))
+        assertEquals(Verdict.Forward, withAds.decide("ok.ads.net"))           // allow wins
+        assertEquals(Verdict.Block, withAds.decide("bad.com"))                // adult list first
+        assertEquals(Verdict.Forward, withAds.decide("ads.net", paused = true))
+        assertEquals(Verdict.Rewrite(SafeSearch.GOOGLE_SAFE), withAds.decide("www.google.com"))
+        assertEquals(Verdict.Forward, policy.decide("doubleclick.net"))       // no ad list = off
+    }
 }

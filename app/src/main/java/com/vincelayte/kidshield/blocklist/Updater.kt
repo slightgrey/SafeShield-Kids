@@ -10,9 +10,12 @@ import java.util.Date
 import javax.net.ssl.HttpsURLConnection
 
 /**
- * Weekly blocklist download (FR-8). HTTPS only; the new list must parse and be at least half
+ * Weekly blocklist download (FR-8). HTTPS only; a new list must parse and be at least half
  * the size of the current one (and ≥ [MIN_DOMAINS]) — otherwise the current list is kept, so a
  * broken or empty download can never switch protection off.
+ *
+ * While ad blocking is on, the ad list is refreshed too, from `adblock.txt` in the same folder
+ * as the blocklist URL (by default the latest GitHub release).
  */
 object Updater {
     private const val MIN_DOMAINS = 10_000
@@ -20,20 +23,58 @@ object Updater {
 
     /** Runs the update synchronously (call from a background thread). Returns a status line. */
     fun run(context: Context): String {
-        val result = try {
-            update(context)
+        val main = try {
+            updateMain(context)
         } catch (e: Exception) {
             "Failed: ${e.javaClass.simpleName}: ${e.message}"
         }
+        val result = if (Prefs.adBlock) {
+            val ads = try {
+                updateAds(context)
+            } catch (e: Exception) {
+                "failed: ${e.javaClass.simpleName}"
+            }
+            "$main · Ad list: $ads"
+        } else main
         val stamped = "${DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT).format(Date())} — $result"
         Prefs.lastUpdateResult = stamped
         return result
     }
 
-    private fun update(context: Context): String {
+    private fun updateMain(context: Context): String {
         BlocklistStore.load(context)
-        val url = URL(Prefs.updateUrl.trim())
-        if (url.protocol != "https") return "Skipped: update URL must start with https://"
+        val (set, canonical) = download(Prefs.updateUrl.trim()) ?: return lastError
+        val current = BlocklistStore.mainSize
+        if (set.size < MIN_DOMAINS || set.size < current / 2) {
+            return "Rejected: only ${set.size} domains (current list has $current)"
+        }
+        BlocklistStore.replaceMain(context, canonical, set)
+        return "Updated: ${set.size} domains"
+    }
+
+    private fun updateAds(context: Context): String {
+        val (set, canonical) = download(adUrl(Prefs.updateUrl.trim())) ?: return lastError.lowercase()
+        val current = BlocklistStore.storedAdCount()
+        if (set.size < MIN_DOMAINS || set.size < current / 2) {
+            return "rejected (${set.size} domains)"
+        }
+        BlocklistStore.replaceAds(context, canonical, set)
+        return "updated, ${set.size} domains"
+    }
+
+    /** `…/blocklist.txt` → `…/adblock.txt` (same release / folder). */
+    fun adUrl(blocklistUrl: String): String =
+        blocklistUrl.substringBeforeLast('/') + "/" + BlocklistStore.AD_FILE
+
+    @Volatile private var lastError = ""
+
+    /** Downloads and parses one list; null (with [lastError] set) on any HTTP/size problem. */
+    private fun download(address: String): Pair<DomainSet, ByteArray>? {
+        val url = URL(address)
+        if (url.protocol != "https") {
+            lastError = "Skipped: update URL must start with https://"
+            return null
+        }
         val conn = url.openConnection() as HttpsURLConnection
         conn.connectTimeout = 20_000
         conn.readTimeout = 60_000
@@ -41,7 +82,10 @@ object Updater {
         conn.setRequestProperty("User-Agent", "KidShield")
         try {
             val code = conn.responseCode
-            if (code != HttpURLConnection.HTTP_OK) return "Failed: HTTP $code"
+            if (code != HttpURLConnection.HTTP_OK) {
+                lastError = "Failed: HTTP $code"
+                return null
+            }
             val body = ByteArrayOutputStream()
             conn.inputStream.use { input ->
                 val buf = ByteArray(64 * 1024)
@@ -49,16 +93,13 @@ object Updater {
                     val n = input.read(buf)
                     if (n < 0) break
                     body.write(buf, 0, n)
-                    if (body.size() > MAX_BYTES) return "Failed: file larger than ${MAX_BYTES / 1_048_576} MB"
+                    if (body.size() > MAX_BYTES) {
+                        lastError = "Failed: file larger than ${MAX_BYTES / 1_048_576} MB"
+                        return null
+                    }
                 }
             }
-            val (finalSet, canonical) = DomainSet.fromWithBytes(body.toByteArray())
-            val current = BlocklistStore.mainSize
-            if (finalSet.size < MIN_DOMAINS || finalSet.size < current / 2) {
-                return "Rejected: only ${finalSet.size} domains (current list has $current)"
-            }
-            BlocklistStore.replaceMain(context, canonical, finalSet)
-            return "Updated: ${finalSet.size} domains"
+            return DomainSet.fromWithBytes(body.toByteArray())
         } finally {
             conn.disconnect()
         }

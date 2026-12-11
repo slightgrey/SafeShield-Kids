@@ -7,16 +7,16 @@ KidShield blocks adult websites on your child's Android phone and forces SafeSea
 **[Download the latest APK](https://github.com/slightgrey/KidShield/releases/latest)** · [App page](https://android.vincelayte.me/app/kidshield/) · [Setup guide](INSTALL.md)
 
 <p align="center">
-  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/1.png" alt="Dashboard: protection active, blocklist, tamper protection" width="240">
-  &nbsp;
-  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/2.png" alt="Settings: pause, block and allow lists, family DNS" width="240">
-  &nbsp;
-  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/3.png" alt="Parent PIN screen" width="240">
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/1.png" alt="Dashboard: protection active, sites and ads blocked today, blocklist, tamper protection" width="180">
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/2.png" alt="Settings: pause protection and ad blocking" width="180">
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/3.png" alt="About: in-app updates and credits" width="180">
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/4.png" alt="Setup wizard: self-test passed, optional ad blocking" width="180">
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/5.png" alt="Parent PIN screen" width="180">
 </p>
 
 ## Features
 
-- **Blocks about 467,000 adult domains** in every browser and app, on Wi-Fi and mobile data (StevenBlack + OISD NSFW lists).
+- **Blocks about 469,000 adult domains** in every browser and app, on Wi-Fi and mobile data (StevenBlack + OISD NSFW lists).
 - **Forces SafeSearch** on Google (all country domains), Bing, DuckDuckGo and YouTube.
 - **Closes common loopholes:**
   - blocks secure-DNS (DoH) servers;
@@ -30,6 +30,8 @@ KidShield blocks adult websites on your child's Android phone and forces SafeSea
 - **Parent PIN** with a lockout after 5 wrong tries. The icon can be hidden. To reopen the app, dial `*#*#5437#*#*`, tap the gear next to KidShield in VPN settings, or tap the notification.
 - **Guided setup** with a self-test, including the extra steps Xiaomi, Redmi and POCO phones need.
 - **Your own lists:** block or allow extra sites, or pause for 15 minutes or an hour. The blocklist updates itself every week.
+- **Optional ad blocking** (off by default): about 105,000 ad and tracking domains (StevenBlack unified hosts + OISD small), which covers ads in many games and apps. YouTube ads can't be blocked by DNS, and rewarded ads in games stop giving rewards.
+- **In-app updates:** the About & updates screen installs new versions from GitHub releases after checking the APK's SHA-256 against GitHub's published checksum. Android asks the parent to confirm.
 
 ## Install
 
@@ -72,7 +74,9 @@ Requires JDK 17+ (Android Studio's bundled JBR works). To rebuild the bundled bl
 
 Each release is tagged `vX.Y.Z` and must attach:
 - `KidShield-vX.Y.Z.apk`
-- `blocklist.txt`, because the app's weekly update downloads it from the latest release.
+- `blocklist.txt` and `adblock.txt`, because the app's weekly update downloads them from the latest release.
+
+The in-app updater finds the APK through GitHub's latest-release API (`KidShield-*.apk`) and refuses it unless the asset has a SHA-256 digest that matches the download.
 
 Changes are listed in [CHANGELOG.md](CHANGELOG.md).
 

@@ -6,6 +6,9 @@ normalises them, removes duplicates and entries already covered by a parent
 domain (the app matches parent domains), and writes one domain per line,
 sorted by byte order, to app/src/main/assets/blocklist.txt.
 
+Also builds the optional ad list, app/src/main/assets/adblock.txt, from the
+StevenBlack unified hosts (ads + malware) and OISD small.
+
 The app relies on the sort order (binary search), and the same format is used
 for the online update file (FR-8), so upload the output as-is.
 
@@ -26,6 +29,11 @@ SOURCES = [
      "https://raw.githubusercontent.com/StevenBlack/hosts/master/alternates/porn-only/hosts"),
     ("OISD NSFW (GPL-3.0)", "https://nsfw.oisd.nl/domainswild2"),
 ]
+AD_SOURCES = [
+    ("StevenBlack unified: ads + malware (MIT)",
+     "https://raw.githubusercontent.com/StevenBlack/hosts/master/hosts"),
+    ("OISD small (GPL-3.0)", "https://small.oisd.nl/domainswild2"),
+]
 GOOGLE_DOMAINS_URL = "https://www.google.com/supported_domains"
 
 # Always present: used by the in-app self-test (FR-23).
@@ -36,7 +44,10 @@ HOST_PREFIXES = ("0.0.0.0", "127.0.0.1", "::", "::1")
 SKIP = {"localhost", "localhost.localdomain", "local", "broadcasthost", "0.0.0.0"}
 
 # Domains that must never be blocked, even if a source lists them.
+# Exact names only (blocked.kidshield.test is the self-test domain and must stay listed).
 NEVER_BLOCK = {"kidshield.test", "android.vincelayte.me", "vincelayte.me"}
+# These and all their subdomains: the app's own updates (blocklists, APK) come from GitHub.
+NEVER_BLOCK_TREE = {"github.com", "githubusercontent.com"}
 
 
 def fetch(url: str) -> str:
@@ -77,9 +88,10 @@ def drop_covered(domains: set) -> list:
     return out
 
 
-def main() -> int:
-    domains = set(EXTRA)
-    for name, url in SOURCES:
+def build(sources, extra, filename: str) -> bool:
+    """Download, merge and write one list. Returns False if a source looks broken."""
+    domains = set(extra)
+    for name, url in sources:
         text = fetch(url)
         count = 0
         for raw in text.splitlines():
@@ -90,13 +102,22 @@ def main() -> int:
         print(f"{name}: {count} entries")
         if count < 1000:
             print(f"ERROR: {name} returned too few entries; aborting", file=sys.stderr)
-            return 1
+            return False
     domains -= NEVER_BLOCK
+    domains = {d for d in domains if not any(d == n or d.endswith("." + n) for n in NEVER_BLOCK_TREE)}
     final = sorted(drop_covered(domains), key=lambda s: s.encode("ascii"))
     ASSETS.mkdir(parents=True, exist_ok=True)
-    out = ASSETS / "blocklist.txt"
+    out = ASSETS / filename
     out.write_bytes(("\n".join(final) + "\n").encode("ascii"))
     print(f"wrote {len(final)} domains, {out.stat().st_size // 1024} KB -> {out.relative_to(ROOT)}")
+    return True
+
+
+def main() -> int:
+    if not build(SOURCES, EXTRA, "blocklist.txt"):
+        return 1
+    if not build(AD_SOURCES, [], "adblock.txt"):
+        return 1
 
     gtext = fetch(GOOGLE_DOMAINS_URL)
     gdomains = sorted({l.strip().lstrip(".").lower() for l in gtext.splitlines() if l.strip().startswith(".google.")})

@@ -1,4 +1,25 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <color name="ic_launcher_background">#1E6B52</color>
+
+    <!-- UI palette (light). values-night/colors.xml has the dark versions. -->
+    <color name="ks_bg">#F1F4F2</color>
+    <color name="ks_surface">#FFFFFF</color>
+    <color name="ks_ink">#17201C</color>
+    <color name="ks_body">#3F4944</color>
+    <color name="ks_muted">#6B7570</color>
+    <color name="ks_outline">#D5DBD8</color>
+    <color name="ks_primary">#1E6B52</color>
+    <color name="ks_on_primary">#FFFFFF</color>
+    <color name="ks_tonal">#DCEFE6</color>
+    <color name="ks_on_tonal">#114232</color>
+    <color name="ks_good">#1E6B52</color>
+    <color name="ks_good_bg">#DCEFE6</color>
+    <color name="ks_warn">#7A4A00</color>
+    <color name="ks_warn_bg">#FFE9C7</color>
+    <color name="ks_bad">#B3261E</color>
+    <color name="ks_bad_bg">#FBE3E0</color>
+    <color name="ks_header">#1E6B52</color>
+    <color name="ks_on_header">#FFFFFF</color>
+    <color name="ks_header_muted">#CFE7DC</color>
 </resources>

@@ -4,6 +4,8 @@ package com.vincelayte.kidshield.blocklist
 sealed interface Verdict {
     data object Forward : Verdict
     data object Block : Verdict
+    /** Blocked by the optional ad list (counted separately). */
+    data object BlockAd : Verdict
     data object NxDomain : Verdict
     data class Rewrite(val target: String) : Verdict
 }
@@ -14,6 +16,8 @@ class FilterPolicy(
     val customBlock: Set<String>,
     val allow: Set<String>,
     val safeSearch: SafeSearch,
+    /** Ad/tracker list; [DomainSet.EMPTY] while ad blocking is off. */
+    val ads: DomainSet = DomainSet.EMPTY,
 ) {
     fun decide(name: String, paused: Boolean = false): Verdict {
         if (name.isEmpty() || name.indexOf('.') < 0 && name !in BuiltinLists.ADULT_TLDS) return Verdict.Forward
@@ -25,6 +29,7 @@ class FilterPolicy(
             if (matchesAny(BuiltinLists.DOH_DOMAINS, name)) return Verdict.Block
             if (matchesAny(customBlock, name)) return Verdict.Block
             if (main.matches(name)) return Verdict.Block
+            if (ads.size > 0 && ads.matches(name)) return Verdict.BlockAd
         }
         return safeSearch.target(name)?.let { Verdict.Rewrite(it) } ?: Verdict.Forward
     }

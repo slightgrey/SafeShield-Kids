@@ -23,6 +23,7 @@ class PinActivity : Activity() {
         private const val MODE_CHANGE = 2
         private val ALLOWED_NEXT = setOf(
             DashboardActivity::class.java.name, SetupActivity::class.java.name, SettingsActivity::class.java.name,
+            AboutActivity::class.java.name,
         )
 
         fun verifyIntent(context: Context, next: Class<*>) = Intent(context, PinActivity::class.java)
@@ -40,8 +41,8 @@ class PinActivity : Activity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        // Release builds only, so debug builds can be screenshotted for docs.
-        if (!BuildConfig.DEBUG) window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
+        // Release builds only, so debug/screenshot builds can be captured for docs.
+        if (!BuildConfig.DEBUG && !BuildConfig.SCREENSHOTS) window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
         mode = intent.getIntExtra(EXTRA_MODE, MODE_VERIFY)
         if (mode == MODE_VERIFY && !PinManager.hasPin()) mode = MODE_CREATE
         when (mode) {
@@ -52,31 +53,41 @@ class PinActivity : Activity() {
     }
 
     private fun buildVerify() = setForm {
-        title("Parent PIN")
-        text("Enter your PIN to manage KidShield.")
-        val pin = edit("PIN", pin = true)
-        submit = button("Unlock") { check(pin) }
-        message = text("", Form.BAD)
-        pin.requestFocus()
+        header("KidShield", subtitle = "Parents only")
+        card {
+            title("Enter your PIN")
+            text("Enter the parent PIN to manage KidShield.")
+            val pin = edit("PIN", pin = true)
+            submit = button("Unlock", style = ButtonStyle.PRIMARY) { check(pin) }
+            message = alert("")
+            pin.requestFocus()
+        }
         updateLockout()
     }
 
     private fun buildCreate() = setForm {
-        title("Create a parent PIN")
-        text("4 to 6 digits. You'll need it every time you open KidShield. Don't share it with your child.")
-        val pin = edit("New PIN", pin = true)
-        val confirm = edit("Repeat PIN", pin = true)
-        submit = button("Save PIN") { save(pin, confirm, null) }
-        message = text("", Form.BAD)
+        header("KidShield", subtitle = "Parents only")
+        card {
+            title("Create a parent PIN")
+            text("4 to 6 digits. You'll need it every time you open KidShield. Don't share it with your child.")
+            val pin = edit("New PIN", pin = true)
+            val confirm = edit("Repeat PIN", pin = true)
+            submit = button("Save PIN", style = ButtonStyle.PRIMARY) { save(pin, confirm, null) }
+            message = alert("")
+            pin.requestFocus()
+        }
     }
 
     private fun buildChange() = setForm {
-        title("Change PIN")
-        val current = edit("Current PIN", pin = true)
-        val pin = edit("New PIN", pin = true)
-        val confirm = edit("Repeat new PIN", pin = true)
-        submit = button("Change PIN") { save(pin, confirm, current) }
-        message = text("", Form.BAD)
+        header("Change PIN", onBack = { finish() })
+        card {
+            val current = edit("Current PIN", pin = true)
+            val pin = edit("New PIN", pin = true)
+            val confirm = edit("Repeat new PIN", pin = true)
+            submit = button("Change PIN", style = ButtonStyle.PRIMARY) { save(pin, confirm, current) }
+            message = alert("")
+            current.requestFocus()
+        }
         updateLockout()
     }
 
@@ -133,11 +144,11 @@ class PinActivity : Activity() {
         handler.removeCallbacksAndMessages(null)
         val left = PinManager.lockedSeconds(this)
         if (left > 0) {
-            submit.isEnabled = false
+            submit.isEnabled = false; submit.alpha = 0.5f
             message.text = "Too many wrong tries. Try again in ${left / 60}:${"%02d".format(left % 60)}."
             handler.postDelayed({ updateLockout() }, 1000)
         } else {
-            submit.isEnabled = true
+            submit.isEnabled = true; submit.alpha = 1f
             if (message.text.startsWith("Too many")) message.text = ""
         }
     }

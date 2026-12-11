@@ -5,8 +5,6 @@ import android.content.Intent
 import android.net.Uri
 import android.os.Handler
 import android.os.Looper
-import android.widget.RadioButton
-import android.widget.RadioGroup
 import android.widget.Toast
 import com.vincelayte.kidshield.admin.DeviceOwner
 import com.vincelayte.kidshield.admin.LauncherIcon
@@ -22,68 +20,95 @@ import com.vincelayte.kidshield.worker.Jobs
 class SettingsActivity : ParentActivity() {
     override fun render() {
         setForm {
-            title("Settings")
+            header("Settings", subtitle = "Changes apply right away", onBack = { finish() })
 
-            heading("Pause protection")
-            text("The filter stays connected but lets everything through. Pausing ends by itself, or on restart.", Form.MUTED, 13f)
-            if (Pause.isPaused()) status(false, "Paused — ${Pause.remainingMinutes()} min left")
-            row(
-                "15 min" to { pause(15) },
-                "1 hour" to { pause(60) },
-                "Resume" to { Pause.stop(); FilterVpnService.reload(activity); say("Protection resumed."); render() },
-            )
-
-            heading("Always block")
-            text("One site per line, e.g. example.com (its subdomains are blocked too).", Form.MUTED, 13f)
-            val block = edit("example.com", Prefs.customBlock, multiline = true)
-            button("Save block list") { saveList(block.text.toString(), allow = false) }
-
-            heading("Always allow")
-            text("Sites here are never blocked, even if they are on the blocklist.", Form.MUTED, 13f)
-            val allow = edit("example.org", Prefs.allowList, multiline = true)
-            button("Save allow list") { saveList(allow.text.toString(), allow = true) }
-
-            heading("Family DNS")
-            val group = RadioGroup(activity)
-            UpstreamProvider.entries.forEachIndexed { i, p ->
-                group.addView(RadioButton(activity).apply {
-                    id = 100 + i; text = p.label; isChecked = Prefs.upstream == p.key
-                })
-            }
-            group.setOnCheckedChangeListener { _, id ->
-                Prefs.upstream = UpstreamProvider.entries[id - 100].key
-                say("DNS set to ${UpstreamProvider.entries[id - 100].label}.")
-            }
-            root.addView(group)
-
-            heading("Blocklist updates")
-            text("Checked weekly. HTTPS only. A download that is broken or much smaller than the current list is ignored.",
-                Form.MUTED, 13f)
-            val url = edit("https://…", Prefs.updateUrl)
-            row(
-                "Save URL" to {
-                    val u = url.text.toString().trim()
-                    if (!u.startsWith("https://")) say("The URL must start with https://")
-                    else { Prefs.updateUrl = u; say("Update URL saved.") }
-                },
-                "Update now" to { Jobs.updateNow(activity); say("Update started — check the dashboard in a minute.") },
-            )
-            if (Prefs.lastUpdateResult.isNotEmpty()) text("Last: ${Prefs.lastUpdateResult}", Form.MUTED, 13f)
-
-            heading("App icon")
-            val hidden = LauncherIcon.isHidden(activity)
-            button(if (hidden) "Show the icon" else "Hide the icon") {
-                LauncherIcon.setHidden(activity, !hidden)
-                say(if (hidden) "Icon shown." else "Icon hidden. Reopen with *#*#5437#*#*, the notification, or Settings → VPN → gear.")
-                render()
+            section("Filtering")
+            card {
+                heading("Pause protection")
+                note("The filter stays connected but lets everything through. Pausing ends by itself, or on restart.")
+                if (Pause.isPaused()) status(Tone.WARN, "Paused — ${Pause.remainingMinutes()} min left")
+                row(
+                    "15 min" to { pause(15) },
+                    "1 hour" to { pause(60) },
+                    "Resume" to { Pause.stop(); FilterVpnService.reload(activity); say("Protection resumed."); render() },
+                    styles = listOf(ButtonStyle.TONAL, ButtonStyle.TONAL, ButtonStyle.PRIMARY),
+                )
             }
 
-            heading("PIN")
-            button("Change PIN") { startActivity(PinActivity.changeIntent(activity)) }
+            card {
+                heading("Block ads in apps and games")
+                status(if (Prefs.adBlock) Tone.OK else Tone.WARN, if (Prefs.adBlock) "Ad blocking is on" else "Ad blocking is off")
+                text("Blocks known ad and tracking servers (about %,d domains): banner and video ads in many games and apps, and ads on websites."
+                    .format(BlocklistStore.storedAdCount().takeIf { it > 0 } ?: 100_000))
+                note("Can't block YouTube ads (they come from the same servers as the videos). " +
+                    "Rewarded ads in games (\"watch an ad for a reward\") will stop giving rewards, and sponsored links in Google search may not open. " +
+                    "If an app breaks, add its site to Always allow.")
+                button(if (Prefs.adBlock) "Turn ad blocking off" else "Turn ad blocking on",
+                    style = if (Prefs.adBlock) ButtonStyle.TONAL else ButtonStyle.PRIMARY) { toggleAds(!Prefs.adBlock) }
+            }
 
-            heading("Remove KidShield")
-            text("Turns off all protection and lets you uninstall the app.", Form.MUTED, 13f)
-            button("Remove KidShield…") { confirmRemove() }
+            card {
+                heading("Always block")
+                note("One site per line, e.g. example.com (its subdomains are blocked too).")
+                val block = edit("example.com", Prefs.customBlock, multiline = true)
+                button("Save block list") { saveList(block.text.toString(), allow = false) }
+            }
+
+            card {
+                heading("Always allow")
+                note("Sites here are never blocked, even if they are on a blocklist.")
+                val allow = edit("example.org", Prefs.allowList, multiline = true)
+                button("Save allow list") { saveList(allow.text.toString(), allow = true) }
+            }
+
+            card {
+                heading("Family DNS")
+                note("Where lookups go after KidShield's own check. These services block adult sites too.")
+                val providers = UpstreamProvider.entries
+                choice(providers.map { it.label }, providers.indexOfFirst { it.key == Prefs.upstream }) { i ->
+                    Prefs.upstream = providers[i].key
+                    say("DNS set to ${providers[i].label}.")
+                }
+            }
+
+            section("Updates")
+            card {
+                heading("Blocklist updates")
+                note("Checked weekly. HTTPS only. A download that is broken or much smaller than the current list is ignored.")
+                val url = edit("https://…", Prefs.updateUrl)
+                row(
+                    "Save URL" to {
+                        val u = url.text.toString().trim()
+                        if (!u.startsWith("https://")) say("The URL must start with https://")
+                        else { Prefs.updateUrl = u; say("Update URL saved.") }
+                    },
+                    "Update now" to { Jobs.updateNow(activity); say("Update started — check the dashboard in a minute.") },
+                    styles = listOf(ButtonStyle.TONAL, ButtonStyle.PRIMARY),
+                )
+                if (Prefs.lastUpdateResult.isNotEmpty()) note("Last: ${Prefs.lastUpdateResult}")
+            }
+
+            section("Access")
+            card {
+                heading("App icon")
+                val hidden = LauncherIcon.isHidden(activity)
+                status(if (hidden) Tone.OK else Tone.WARN, if (hidden) "Icon hidden" else "Icon visible")
+                note("Reopen KidShield any time: dial *#*#5437#*#*, tap the notification, or Settings → VPN → gear.")
+                button(if (hidden) "Show the icon" else "Hide the icon") {
+                    LauncherIcon.setHidden(activity, !hidden)
+                    say(if (hidden) "Icon shown." else "Icon hidden. Reopen with *#*#5437#*#*, the notification, or Settings → VPN → gear.")
+                    render()
+                }
+                heading("Parent PIN")
+                button("Change PIN") { startActivity(PinActivity.changeIntent(activity)) }
+            }
+
+            section("Danger zone")
+            card {
+                heading("Remove KidShield")
+                note("Turns off all protection and lets you uninstall the app.")
+                button("Remove KidShield…", style = ButtonStyle.DANGER) { confirmRemove() }
+            }
         }
     }
 
@@ -94,6 +119,19 @@ class SettingsActivity : ParentActivity() {
         FilterVpnService.reload(this)
         say("Paused for $minutes minutes.")
         render()
+    }
+
+    private var adBusy = false
+
+    private fun toggleAds(on: Boolean) {
+        if (adBusy) return
+        adBusy = true
+        runAsync({ BlocklistStore.setAdBlock(applicationContext, on); BlocklistStore.adsSize }) { size ->
+            adBusy = false
+            FilterVpnService.reload(this)
+            say(if (on) "Ad blocking on (%,d domains).".format(size) else "Ad blocking off.")
+            render()
+        }
     }
 
     private fun saveList(text: String, allow: Boolean) {

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Light theme; values-night/themes.xml switches to the dark parent when the phone is in dark mode. -->
+    <style name="Theme.KidShield" parent="@android:style/Theme.DeviceDefault.Light.NoActionBar">
+        <item name="android:colorPrimary">@color/ks_primary</item>
+        <item name="android:colorPrimaryDark">@color/ks_header</item>
+        <item name="android:colorAccent">@color/ks_primary</item>
+        <item name="android:colorControlActivated">@color/ks_primary</item>
+        <item name="android:windowBackground">@color/ks_bg</item>
+        <item name="android:statusBarColor">@color/ks_header</item>
+        <item name="android:navigationBarColor">@color/ks_bg</item>
+    </style>
+</resources>

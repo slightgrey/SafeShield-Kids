@@ -1,0 +1,1 @@
+New: optional ad blocking for games and apps (off by default; YouTube ads can't be blocked). New: About & updates screen with in-app updates from GitHub (checksum-verified) and credits. New look with light and dark mode.

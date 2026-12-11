@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- UI palette (dark). -->
+    <color name="ks_bg">#0F1412</color>
+    <color name="ks_surface">#1A211E</color>
+    <color name="ks_ink">#E3E9E6</color>
+    <color name="ks_body">#C0C9C4</color>
+    <color name="ks_muted">#8D9792</color>
+    <color name="ks_outline">#36403B</color>
+    <color name="ks_primary">#7AD7AE</color>
+    <color name="ks_on_primary">#003825</color>
+    <color name="ks_tonal">#23362E</color>
+    <color name="ks_on_tonal">#BFEBD6</color>
+    <color name="ks_good">#7AD7AE</color>
+    <color name="ks_good_bg">#1F3A2F</color>
+    <color name="ks_warn">#FFC877</color>
+    <color name="ks_warn_bg">#3F2D0B</color>
+    <color name="ks_bad">#FFB4AB</color>
+    <color name="ks_bad_bg">#45201C</color>
+    <color name="ks_header">#173F31</color>
+    <color name="ks_on_header">#FFFFFF</color>
+    <color name="ks_header_muted">#A9D3C0</color>
+</resources>

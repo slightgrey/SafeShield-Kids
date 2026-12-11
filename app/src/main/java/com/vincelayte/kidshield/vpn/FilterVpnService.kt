@@ -299,6 +299,10 @@ class FilterVpnService : VpnService() {
                     Stats.recordBlocked()
                     Dns.blockedResponse(d, off, q)
                 }
+                Verdict.BlockAd -> {
+                    Stats.recordAdBlocked()
+                    Dns.blockedResponse(d, off, q)
+                }
                 Verdict.NxDomain -> Dns.errorResponse(d, off, q, Dns.RCODE_NXDOMAIN)
                 is Verdict.Rewrite -> safeSearchAnswer(d, off, q, verdict.target)
                 Verdict.Forward -> upstream.resolve(Dns.withEdns(d, off, len, q))

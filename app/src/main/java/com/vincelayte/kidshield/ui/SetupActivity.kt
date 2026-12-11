@@ -13,6 +13,7 @@ import android.provider.Settings
 import com.vincelayte.kidshield.admin.AdminReceiver
 import com.vincelayte.kidshield.admin.DeviceOwner
 import com.vincelayte.kidshield.admin.LauncherIcon
+import com.vincelayte.kidshield.blocklist.BlocklistStore
 import com.vincelayte.kidshield.data.Device
 import com.vincelayte.kidshield.data.PinManager
 import com.vincelayte.kidshield.data.Prefs
@@ -42,26 +43,34 @@ class SetupActivity : ParentActivity() {
     override fun render() {
         FilterVpnService.refreshState()
         setForm {
-            text("Setup · step ${step + 1} of $STEPS", Form.MUTED, 13f)
-            when (step) {
-                0 -> stepPin()
-                1 -> stepVpn()
-                2 -> stepNotifications()
-                3 -> stepAdmin()
-                4 -> stepAlwaysOn()
-                5 -> stepBattery()
-                6 -> stepLoopholes()
-                7 -> stepTest()
+            header("Set up KidShield", subtitle = "Step ${step + 1} of $STEPS", progress = step to STEPS)
+            navNext = true
+            card {
+                when (step) {
+                    0 -> stepPin()
+                    1 -> stepVpn()
+                    2 -> stepNotifications()
+                    3 -> stepAdmin()
+                    4 -> stepAlwaysOn()
+                    5 -> stepBattery()
+                    6 -> stepLoopholes()
+                    7 -> stepTest()
+                }
             }
+            val buttons = mutableListOf<Pair<String, () -> Unit>>()
+            val styles = mutableListOf<ButtonStyle>()
+            if (step > 0) { buttons += "Back" to { step -= 1; render() }; styles += ButtonStyle.TONAL }
+            if (step < STEPS - 1 && navNext) { buttons += "Next" to { step += 1; render() }; styles += ButtonStyle.PRIMARY }
+            if (buttons.isNotEmpty()) row(*buttons.toTypedArray(), styles = styles)
         }
     }
 
-    private fun Form.nav(nextEnabled: Boolean = true, nextLabel: String = "Next") {
-        heading("")
-        val buttons = mutableListOf<Pair<String, () -> Unit>>()
-        if (step > 0) buttons += "Back" to { step -= 1; render() }
-        if (step < STEPS - 1 && nextEnabled) buttons += nextLabel to { step += 1; render() }
-        if (buttons.isNotEmpty()) row(*buttons.toTypedArray())
+    /** Whether the current step lets the parent move on; the Back/Next row is drawn under the card. */
+    private var navNext = true
+
+    @Suppress("UnusedReceiverParameter")
+    private fun Form.nav(nextEnabled: Boolean = true) {
+        navNext = nextEnabled
     }
 
     private fun Form.stepPin() {
@@ -71,7 +80,7 @@ class SetupActivity : ParentActivity() {
             status(true, "PIN is set")
             button("Change PIN") { startActivityForResult(PinActivity.changeIntent(activity), REQ_PIN) }
         } else {
-            button("Create PIN") { startActivityForResult(PinActivity.createIntent(activity), REQ_PIN) }
+            button("Create PIN", style = ButtonStyle.PRIMARY) { startActivityForResult(PinActivity.createIntent(activity), REQ_PIN) }
         }
         nav(PinManager.hasPin())
     }
@@ -84,9 +93,9 @@ class SetupActivity : ParentActivity() {
         status(granted, if (granted) "VPN permission granted" else "VPN permission needed")
         if (granted) {
             status(VpnState.isRunning, "Protection " + VpnState.status.label.lowercase())
-            if (!VpnState.isRunning) button("Start protection") { FilterVpnService.start(activity); render() }
+            if (!VpnState.isRunning) button("Start protection", style = ButtonStyle.PRIMARY) { FilterVpnService.start(activity); render() }
         } else {
-            button("Allow VPN") { requestVpn() }
+            button("Allow VPN", style = ButtonStyle.PRIMARY) { requestVpn() }
         }
         nav(granted)
     }
@@ -103,7 +112,7 @@ class SetupActivity : ParentActivity() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             val ok = activity.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
             status(ok, if (ok) "Notifications allowed" else "Notifications not allowed")
-            if (!ok) button("Allow notifications") {
+            if (!ok) button("Allow notifications", style = ButtonStyle.PRIMARY) {
                 requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), REQ_NOTIF)
             }
         } else {
@@ -117,7 +126,7 @@ class SetupActivity : ParentActivity() {
         text("As a device admin, KidShield can't be uninstalled or force-stopped until a parent deactivates it.")
         val ok = DeviceOwner.isAdminActive(activity)
         status(ok, if (ok) "Device admin active" else "Device admin not active")
-        if (!ok) button("Activate device admin") {
+        if (!ok) button("Activate device admin", style = ButtonStyle.PRIMARY) {
             startActivityForResult(
                 Intent(DevicePolicyManager.ACTION_ADD_DEVICE_ADMIN)
                     .putExtra(DevicePolicyManager.EXTRA_DEVICE_ADMIN, AdminReceiver.component(activity))
@@ -152,7 +161,7 @@ class SetupActivity : ParentActivity() {
                 if (VpnState.lockdown == true) "\"Block connections without VPN\" is ON — turn it off, it blocks the internet"
                 else "\"Block connections without VPN\" is off")
         }
-        button("Open VPN settings") { openSettings(Settings.ACTION_VPN_SETTINGS) }
+        button("Open VPN settings", style = ButtonStyle.PRIMARY) { openSettings(Settings.ACTION_VPN_SETTINGS) }
         nav()
     }
 
@@ -161,8 +170,8 @@ class SetupActivity : ParentActivity() {
         val ok = hasUnrestrictedBattery()
         text("Battery saving can stop the filter. KidShield needs unrestricted battery use (\"Allow background usage\" ON).")
         status(ok, if (ok) "Battery use is unrestricted" else "Battery use is restricted")
-        button(if (ok) "Check battery settings" else "Allow background usage") { openBatterySettings() }
-        text("Once device admin is active (step 4), Android keeps this ON and greys it out.", Form.MUTED, 13f)
+        button(if (ok) "Check battery settings" else "Allow background usage", style = ButtonStyle.PRIMARY) { openBatterySettings() }
+        note("Once device admin is active (step 4), Android keeps this ON and greys it out.")
         if (Device.isXiaomi) {
             heading("Xiaomi / Redmi / POCO")
             text("1. Autostart: turn KidShield ON.\n" +
@@ -210,26 +219,37 @@ class SetupActivity : ParentActivity() {
         heading("Private DNS")
         val strict = PrivateDnsCheck.strictHostname(activity)
         status(strict == null, if (strict == null) "Private DNS is Off or Automatic" else "Private DNS is set to $strict — set it to Off")
-        text("Settings → Network & internet (or Connection & sharing) → Private DNS → Off.", Form.MUTED, 13f)
+        note("Settings → Network & internet (or Connection & sharing) → Private DNS → Off.")
         button("Open network settings") { openSettings(Settings.ACTION_WIRELESS_SETTINGS) }
         nav()
     }
 
     private fun Form.stepTest() {
         title("Test and finish")
-        text("The self-test checks that a test site is blocked, normal sites work, and Google SafeSearch is on.")
-        button(if (testing) "Testing…" else "Run self-test", enabled = !testing) { runTest() }
+        note("The self-test checks that a test site is blocked, normal sites work, and Google SafeSearch is on.")
+        button(if (testing) "Testing…" else "Run self-test", enabled = !testing, style = if (testResult == null) ButtonStyle.PRIMARY else ButtonStyle.TONAL) { runTest() }
         testResult?.let { r ->
-            r.lines.forEach { text(it, if (it.startsWith("✔")) Form.GOOD else Form.BAD) }
+            r.lines.forEach { status(it.startsWith("✔"), it.drop(1).trim()) }
+            heading("Optional: block ads")
+            text("Blocks ads in many games and apps. It can't block YouTube ads, and \"watch an ad for a reward\" " +
+                "buttons in games stop working. You can change this later in Settings.")
+            status(Prefs.adBlock, if (Prefs.adBlock) "Ad blocking is on" else "Ad blocking is off")
+            button(if (Prefs.adBlock) "Turn ad blocking off" else "Turn ad blocking on") {
+                val on = !Prefs.adBlock
+                runAsync({ BlocklistStore.setAdBlock(applicationContext, on) }) {
+                    FilterVpnService.reload(this@SetupActivity)
+                    render()
+                }
+            }
             heading("How to reopen KidShield later")
             text("• Dial *#*#5437#*#* in the phone app\n" +
                 "• Settings → VPN → tap the gear next to KidShield\n" +
                 "• Tap the \"Protection active\" notification")
             if (r.passed) {
-                button("Finish and hide the icon") { finishSetup(hide = true) }
+                button("Finish and hide the icon", style = ButtonStyle.PRIMARY) { finishSetup(hide = true) }
                 button("Finish (keep the icon)") { finishSetup(hide = false) }
             } else {
-                text("Fix the failed items above, then run the test again. If you finish now, the icon stays visible.", Form.BAD)
+                alert("Fix the failed items above, then run the test again. If you finish now, the icon stays visible.")
                 button("Finish anyway") { finishSetup(hide = false) }
             }
         }

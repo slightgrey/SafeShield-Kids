@@ -11,7 +11,7 @@ import com.vincelayte.kidshield.ui.MainActivity
 
 object Notifications {
     private const val CHANNEL_PROTECTION = "protection"
-    private const val CHANNEL_PARENT = "parent"
+    const val CHANNEL_PARENT = "parent"
     const val ID_PROTECTION = 1
     private const val ID_PARENT = 2
 
@@ -28,9 +28,10 @@ object Notifications {
     }
 
     /** Opens the PIN screen (FR-16 entry point). */
-    fun openAppIntent(context: Context, requestCode: Int = 1): PendingIntent = PendingIntent.getActivity(
+    fun openAppIntent(context: Context, requestCode: Int = 1, openAbout: Boolean = false): PendingIntent = PendingIntent.getActivity(
         context, requestCode,
-        Intent(context, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK),
+        Intent(context, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
+            .putExtra(MainActivity.EXTRA_OPEN_ABOUT, openAbout),
         PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
     )
 

@@ -1,4 +1,5 @@
-KidShield bundles a blocklist (blocklist.txt) built from these third-party lists.
+KidShield bundles an adult-site blocklist (blocklist.txt) and an optional ad list (adblock.txt)
+built from these third-party lists.
 They are distributed as separate data files under their own licences.
 
 StevenBlack/hosts (porn-only variant)
@@ -9,6 +10,17 @@ oisd nsfw
   https://oisd.nl
   Licence: GPL-3.0 — https://github.com/sjhgvr/oisd/blob/main/LICENSE
   The list itself is its own source; get the current version from https://nsfw.oisd.nl/
+
+Ad list (adblock.txt) — used only when a parent turns on ad blocking:
+
+StevenBlack/hosts (unified hosts: adware + malware)
+  https://github.com/StevenBlack/hosts
+  Licence: MIT
+
+oisd small
+  https://oisd.nl
+  Licence: GPL-3.0 — https://github.com/sjhgvr/oisd/blob/main/LICENSE
+  The list itself is its own source; get the current version from https://small.oisd.nl/
 
 Google supported domains (google_domains.txt)
   https://www.google.com/supported_domains

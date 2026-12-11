@@ -10,6 +10,7 @@ import com.vincelayte.kidshield.blocklist.BlocklistStore
 import com.vincelayte.kidshield.data.Pause
 import com.vincelayte.kidshield.data.Prefs
 import com.vincelayte.kidshield.data.Stats
+import com.vincelayte.kidshield.update.AppUpdater
 import com.vincelayte.kidshield.vpn.FilterVpnService
 import com.vincelayte.kidshield.vpn.PrivateDnsCheck
 import com.vincelayte.kidshield.vpn.SelfTest
@@ -29,6 +30,7 @@ class DashboardActivity : ParentActivity() {
     override fun onResume() {
         super.onResume()
         handler.postDelayed(refresher, 3000)
+        if (Session.isUnlocked() && AppUpdater.checkDue()) runAsync({ AppUpdater.check() }) { render() }
     }
 
     override fun onPause() {
@@ -39,52 +41,89 @@ class DashboardActivity : ParentActivity() {
     override fun render() {
         FilterVpnService.refreshState()
         setForm {
-            title("KidShield")
             val running = VpnState.isRunning
             val paused = Pause.isPaused()
-            when {
-                running && paused -> status(false, "Paused — ${Pause.remainingMinutes()} min left")
-                running -> status(true, "Protection active")
-                else -> status(false, "Protection ${VpnState.status.label.lowercase()}" +
-                    if (VpnState.detail.isNotEmpty()) " (${VpnState.detail})" else "")
+            val state = when {
+                running && paused -> Tone.WARN to "Paused · ${Pause.remainingMinutes()} min left"
+                running -> Tone.OK to "Protection active"
+                else -> Tone.BAD to "Protection ${VpnState.status.label.lowercase()}"
             }
-            if (!running) button("Start protection") { FilterVpnService.start(activity); render() }
+            header("KidShield", subtitle = "Parent dashboard", status = state)
 
-            heading("Today")
-            text("Blocked lookups today: ${Stats.blockedToday()}")
-
-            heading("Blocklist")
-            val updated = if (Prefs.listUpdatedAt > 0) DateFormat.getMediumDateFormat(activity).format(Date(Prefs.listUpdatedAt)) else "—"
-            text("%,d domains · %s · updated %s".format(BlocklistStore.mainSize.takeIf { it > 0 } ?: Prefs.listCount, Prefs.listSource, updated))
-            if (Prefs.lastUpdateResult.isNotEmpty()) text("Last online update: ${Prefs.lastUpdateResult}", Form.MUTED, 13f)
-            text("DNS: ${UpstreamProvider.byKey(Prefs.upstream).label}", Form.MUTED, 13f)
-            if (VpnState.networkFallback) {
-                text("⚠ This network blocks the family DNS — using the network's own DNS. The blocklist still applies.", Form.BAD, 13f)
+            if (!running) card(Tone.BAD) {
+                heading("Protection is off")
+                if (VpnState.detail.isNotEmpty()) text(VpnState.detail)
+                button("Start protection", style = ButtonStyle.PRIMARY) { FilterVpnService.start(activity); render() }
             }
-
-            heading("Tamper protection")
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q && running) {
-                status(VpnState.alwaysOn == true, "Always-on VPN")
-                if (VpnState.lockdown == true) {
-                    status(false, "\"Block connections without VPN\" is ON — it blocks the internet. " +
-                        "Settings → VPN → KidShield gear → turn it off.")
+            AppUpdater.knownUpdate()?.let { v ->
+                card(Tone.OK) {
+                    heading("KidShield $v is available")
+                    button("Open About & updates", style = ButtonStyle.PRIMARY) { open(AboutActivity::class.java) }
                 }
             }
-            status(DeviceOwner.isAdminActive(activity), "Device admin")
-            if (DeviceOwner.isDeviceOwner(activity)) status(true, "Device Owner (maximum lock)")
-            status(LauncherIcon.isHidden(activity), if (LauncherIcon.isHidden(activity)) "Icon hidden" else "Icon visible")
-            PrivateDnsCheck.strictHostname(activity)?.let {
-                status(false, "Private DNS is set to \"$it\" — set it to Off, or filtering may be bypassed")
+
+            stats(
+                "%,d".format(Stats.blockedToday()) to "Sites blocked today",
+                (if (Prefs.adBlock) "%,d".format(Stats.adsBlockedToday()) else "Off") to "Ads blocked today",
+            )
+
+            section("Filter")
+            card {
+                val updated = if (Prefs.listUpdatedAt > 0) DateFormat.getMediumDateFormat(activity).format(Date(Prefs.listUpdatedAt)) else "—"
+                heading("Adult-site blocklist")
+                text("%,d domains · updated %s".format(BlocklistStore.mainSize.takeIf { it > 0 } ?: Prefs.listCount, updated))
+                if (Prefs.lastUpdateResult.isNotEmpty()) note("Last online update: ${Prefs.lastUpdateResult}")
+                heading("Ad blocking")
+                if (Prefs.adBlock) {
+                    val adDate = if (Prefs.adUpdatedAt > 0) DateFormat.getMediumDateFormat(activity).format(Date(Prefs.adUpdatedAt)) else "—"
+                    text("On · %,d domains · updated %s".format(BlocklistStore.adsSize.takeIf { it > 0 } ?: Prefs.adCount, adDate))
+                } else {
+                    text("Off — turn it on in Settings")
+                }
+                heading("Family DNS")
+                text(UpstreamProvider.byKey(Prefs.upstream).label)
+                if (VpnState.networkFallback) {
+                    alert("This network blocks the family DNS, so the network's own DNS is used. The blocklist still applies.",
+                        Tone.WARN)
+                }
             }
 
-            heading("Self-test")
-            button(if (testing) "Testing…" else "Run self-test", enabled = !testing) { runTest() }
-            testResult?.lines?.forEach { text(it, if (it.startsWith("✔")) Form.GOOD else Form.BAD) }
+            section("Tamper protection")
+            card {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q && running) {
+                    status(VpnState.alwaysOn == true, "Always-on VPN")
+                    if (VpnState.lockdown == true) {
+                        status(false, "\"Block connections without VPN\" is ON — it blocks the internet. " +
+                            "Settings → VPN → KidShield gear → turn it off.")
+                    }
+                }
+                status(DeviceOwner.isAdminActive(activity), "Device admin")
+                if (DeviceOwner.isDeviceOwner(activity)) status(true, "Device Owner (maximum lock)")
+                val hidden = LauncherIcon.isHidden(activity)
+                status(if (hidden) Tone.OK else Tone.WARN, if (hidden) "App icon hidden" else "App icon visible")
+                PrivateDnsCheck.strictHostname(activity)?.let {
+                    status(false, "Private DNS is set to \"$it\" — set it to Off, or filtering may be bypassed")
+                }
+            }
 
-            heading("")
-            button("Settings") { open(SettingsActivity::class.java) }
-            button("Run setup again") { Prefs.setupStep = 0; open(SetupActivity::class.java) }
-            button("Lock") { Session.lock(); finishAffinity() }
+            section("Self-test")
+            card {
+                text("Checks that a test site is blocked, normal sites work, and SafeSearch is on.")
+                testResult?.lines?.forEach { status(it.startsWith("✔"), it.drop(1).trim()) }
+                button(if (testing) "Testing…" else "Run self-test", enabled = !testing) { runTest() }
+            }
+
+            section("Manage")
+            row(
+                "Settings" to { open(SettingsActivity::class.java) },
+                "About & updates" to { open(AboutActivity::class.java) },
+                styles = listOf(ButtonStyle.PRIMARY, ButtonStyle.TONAL),
+            )
+            row(
+                "Run setup again" to { Prefs.setupStep = 0; open(SetupActivity::class.java) },
+                "Lock" to { Session.lock(); finishAffinity() },
+                styles = listOf(ButtonStyle.TEXT, ButtonStyle.TEXT),
+            )
         }
     }
 

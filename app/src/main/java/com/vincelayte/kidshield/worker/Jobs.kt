@@ -8,6 +8,7 @@ import android.content.ComponentName
 import android.content.Context
 import com.vincelayte.kidshield.blocklist.Updater
 import com.vincelayte.kidshield.data.Prefs
+import com.vincelayte.kidshield.update.AppUpdater
 import com.vincelayte.kidshield.vpn.FilterVpnService
 import com.vincelayte.kidshield.vpn.VpnState
 
@@ -18,7 +19,7 @@ import com.vincelayte.kidshield.vpn.VpnState
 object Jobs {
     private const val WATCHDOG_ID = 1001
     private const val UPDATE_ID = 1002
-    private const val UPDATE_NOW_ID = 1003
+    const val UPDATE_NOW_ID = 1003
     private const val RESTART_ID = 1004
 
     fun scheduleAll(context: Context) {
@@ -78,12 +79,13 @@ class WatchdogJob : JobService() {
     override fun onStopJob(params: JobParameters) = false
 }
 
-/** Weekly blocklist download (FR-8). */
+/** Weekly blocklist download (FR-8), plus a check for a new app version. */
 class BlocklistUpdateJob : JobService() {
     override fun onStartJob(params: JobParameters): Boolean {
         Prefs.init(this)
         Thread({
             Updater.run(applicationContext)
+            if (params.jobId != Jobs.UPDATE_NOW_ID) AppUpdater.checkAndNotify(applicationContext)
             jobFinished(params, false)
         }, "blocklist-update").start()
         return true

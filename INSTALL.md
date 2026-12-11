@@ -63,6 +63,8 @@ With the icon hidden, use any of these, then enter your PIN:
 - **Pause protection** for 15 minutes or 1 hour (for example, to look something up yourself). It resumes by itself.
 - **Block or allow** extra websites. An allowed site always wins over the blocklist.
 - **Update the blocklist.** It also updates itself once a week.
+- **Block ads** in games and apps (Settings → Block ads in apps and games; off by default). It can't block YouTube ads, and "watch an ad for a reward" buttons in games stop working.
+- **About & updates:** check for a new version of KidShield and install it. The first time, Android asks you to allow "Install unknown apps" for KidShield. KidShield also shows a notification when a new version is out.
 - **Change PIN**, **show or hide the icon**, and choose the **upstream DNS** (the default, Cloudflare Family, is best for most families).
 
 ## 4. Recommended: Google Family Link

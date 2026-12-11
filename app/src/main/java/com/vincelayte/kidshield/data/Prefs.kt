@@ -36,9 +36,23 @@ object Prefs {
     var listBundledVersion by int("list_bundled_version", 0)
     var lastUpdateResult by string("last_update_result", "")
 
+    // Ad blocking (optional, off by default): a second list, adblock.txt next to blocklist.txt.
+    var adBlock by bool("ad_block", false)
+    var adSource by string("ad_source", "bundled")
+    var adCount by int("ad_count", 0)
+    var adUpdatedAt by long("ad_updated", 0L)
+    var adBundledVersion by int("ad_bundled_version", 0)
+
+    // App updates (GitHub releases)
+    var appUpdateCheckedAt by long("app_update_checked", 0L)
+    var appUpdateLatest by string("app_update_latest", "")
+    var appUpdateResult by string("app_update_result", "")
+    var appUpdateNotified by string("app_update_notified", "")
+
     // Stats (FR-19): only a daily count, never domains.
     var blockedDay by string("blocked_day", "")
     var blockedCount by int("blocked_count", 0)
+    var adsBlockedCount by int("ads_blocked_count", 0)
 
     // PIN (FR-21/22)
     var pinHash by string("pin_hash", "")

@@ -11,6 +11,8 @@
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
     <uses-permission android:name="android.permission.REQUEST_DELETE_PACKAGES" />
+    <!-- In-app updates from GitHub releases; Android asks the parent to confirm each install. -->
+    <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
 
     <application
         android:name=".KidShieldApp"
@@ -19,7 +21,7 @@
         android:icon="@mipmap/ic_launcher"
         android:label="@string/app_name"
         android:supportsRtl="true"
-        android:theme="@android:style/Theme.DeviceDefault.Light.NoActionBar">
+        android:theme="@style/Theme.KidShield">
 
         <!-- Router for every entry point; no UI. Not exported: the launcher alias below is. -->
         <activity
@@ -58,6 +60,15 @@
             android:excludeFromRecents="true"
             android:exported="false"
             android:windowSoftInputMode="adjustResize" />
+        <activity
+            android:name=".ui.AboutActivity"
+            android:excludeFromRecents="true"
+            android:exported="false" />
+
+        <!-- Result of an in-app update install session (PendingIntent from PackageInstaller). -->
+        <receiver
+            android:name=".update.InstallResultReceiver"
+            android:exported="false" />
 
         <!-- DNS-filtering VPN (PRD §6, FR-9, FR-11).
              systemExempted is allowed at runtime for active VPN apps and device admin apps;
