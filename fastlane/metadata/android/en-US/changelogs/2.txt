@@ -1,0 +1,1 @@
+Setup: the battery step now opens the right page (Allow background usage) and shows the battery state correctly on Xiaomi/HyperOS.

@@ -28,7 +28,7 @@ Open **KidShield**. The wizard has 8 steps. Follow each one; the parts below are
 | 3. Allow notifications | Tap **Allow**. The silent "Protection active" notification is one of the ways to reopen KidShield later. |
 | 4. Protect against uninstall | Tap **Activate** on the device admin screen. **Xiaomi, Redmi, POCO:** also do the App lock part of this step (see below). |
 | 5. Turn on Always-on VPN | In VPN settings, tap the gear next to KidShield. Turn **Always-on VPN ON** and leave **Block connections without VPN OFF**. |
-| 6. Keep KidShield running | Allow it to ignore battery optimisation. **Xiaomi:** turn **Autostart** on and set **Battery saver → No restrictions**. |
+| 6. Keep KidShield running | Tap **Allow background usage**: on the page that opens, **Allow background usage** must be ON (after step 4 Android keeps it on and greys it out). **Xiaomi:** turn **Autostart** on, and in App info turn **Pause app activity if unused** off. |
 | 7. Close browser loopholes | Chrome → ⋮ → Settings → Privacy and security → **Use secure DNS → OFF**. Phone settings → **Private DNS → Off**. |
 | 8. Test and finish | Tap **Run self-test**. When everything passes, tap **Finish and hide the icon**. |
 

@@ -158,22 +158,49 @@ class SetupActivity : ParentActivity() {
 
     private fun Form.stepBattery() {
         title("Keep KidShield running")
-        val pm = activity.getSystemService(PowerManager::class.java)
-        val ok = pm.isIgnoringBatteryOptimizations(activity.packageName)
-        text("Battery optimisation can stop the filter. Allow KidShield to run in the background.")
-        status(ok, if (ok) "Battery optimisation off for KidShield" else "Battery optimisation is on")
-        if (!ok) button("Allow running in background") {
-            openSettings(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, Uri.parse("package:${activity.packageName}"))
-        }
+        val ok = hasUnrestrictedBattery()
+        text("Battery saving can stop the filter. KidShield needs unrestricted battery use (\"Allow background usage\" ON).")
+        status(ok, if (ok) "Battery use is unrestricted" else "Battery use is restricted")
+        button(if (ok) "Check battery settings" else "Allow background usage") { openBatterySettings() }
+        text("Once device admin is active (step 4), Android keeps this ON and greys it out.", Form.MUTED, 13f)
         if (Device.isXiaomi) {
             heading("Xiaomi / Redmi / POCO")
-            text("1. Autostart: turn KidShield ON.\n2. App info → Battery saver: choose \"No restrictions\".")
+            text("1. Autostart: turn KidShield ON.\n" +
+                "2. App info: turn \"Pause app activity if unused\" OFF.\n" +
+                "3. Older MIUI only: App info → Battery saver → \"No restrictions\".")
             button("Open Autostart") { openMiuiAutostart() }
             button("Open app info") {
                 openSettings(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:${activity.packageName}"))
             }
         }
         nav()
+    }
+
+    /**
+     * Unrestricted = on the battery-optimisation allowlist, or (as Android's own App battery usage
+     * page shows it) an active device admin whose background use isn't restricted.
+     */
+    private fun hasUnrestrictedBattery(): Boolean {
+        if (getSystemService(PowerManager::class.java).isIgnoringBatteryOptimizations(packageName)) return true
+        val restricted = Build.VERSION.SDK_INT >= Build.VERSION_CODES.P &&
+            getSystemService(android.app.ActivityManager::class.java).isBackgroundRestricted
+        return DeviceOwner.isAdminActive(this) && !restricted
+    }
+
+    /**
+     * Android's per-app "App battery usage" page (Allow background usage). On HyperOS the standard
+     * REQUEST_IGNORE_BATTERY_OPTIMIZATIONS intent opens a usage-only page with just Force stop and
+     * Uninstall, so it is only the fallback there; elsewhere it shows the one-tap system dialog.
+     */
+    private fun openBatterySettings() {
+        val pkg = Uri.parse("package:$packageName")
+        val detail = Intent("android.settings.VIEW_ADVANCED_POWER_USAGE_DETAIL", pkg)
+        val request = Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, pkg)
+        val order = if (Device.isXiaomi || hasUnrestrictedBattery()) listOf(detail, request) else listOf(request, detail)
+        for (i in order) {
+            try { startActivity(i); return } catch (_: Exception) {}
+        }
+        openSettings(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, pkg)
     }
 
     private fun Form.stepLoopholes() {
