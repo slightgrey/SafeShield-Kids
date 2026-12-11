@@ -1,4 +1,4 @@
-# TASKS — KidShield
+# TASKS — SafeShield Kids (formerly KidShield)
 
 Build in order. Each task ends with a test you can run on a real phone before moving on.
 

@@ -22,8 +22,14 @@ import java.util.Date
 class DashboardActivity : ParentActivity() {
     private val handler = Handler(Looper.getMainLooper())
     private val refresher = object : Runnable {
-        override fun run() { render(); handler.postDelayed(this, 3000) }
+        override fun run() {
+            // Only redraw when something shown has changed: a redraw resets presses and costs a layout pass.
+            FilterVpnService.refreshState()
+            if (stateKey() != shownKey) render()
+            handler.postDelayed(this, 3000)
+        }
     }
+    private var shownKey: String? = null
     private var testResult: SelfTest.Result? = null
     private var testing = false
 
@@ -38,8 +44,19 @@ class DashboardActivity : ParentActivity() {
         super.onPause()
     }
 
+    /** Everything the dashboard shows that can change on its own (not through a tap on this screen). */
+    private fun stateKey(): String = listOf(
+        VpnState.isRunning, VpnState.status, VpnState.detail, VpnState.alwaysOn, VpnState.lockdown, VpnState.networkFallback,
+        Pause.isPaused(), Pause.remainingMinutes(), Stats.blockedToday(), Stats.adsBlockedToday(),
+        Prefs.adBlock, Prefs.upstream, Prefs.listCount, Prefs.adCount, Prefs.listUpdatedAt, Prefs.adUpdatedAt, Prefs.lastUpdateResult,
+        BlocklistStore.mainSize, BlocklistStore.adsSize, AppUpdater.knownUpdate(),
+        DeviceOwner.isAdminActive(this), DeviceOwner.isDeviceOwner(this), LauncherIcon.isHidden(this),
+        PrivateDnsCheck.strictHostname(this),
+    ).joinToString("|")
+
     override fun render() {
         FilterVpnService.refreshState()
+        shownKey = stateKey()
         setForm {
             val running = VpnState.isRunning
             val paused = Pause.isPaused()
@@ -48,7 +65,7 @@ class DashboardActivity : ParentActivity() {
                 running -> Tone.OK to "Protection active"
                 else -> Tone.BAD to "Protection ${VpnState.status.label.lowercase()}"
             }
-            header("KidShield", subtitle = "Parent dashboard", status = state)
+            header("SafeShield Kids", subtitle = "Parent dashboard", status = state)
 
             if (!running) card(Tone.BAD) {
                 heading("Protection is off")
@@ -57,7 +74,7 @@ class DashboardActivity : ParentActivity() {
             }
             AppUpdater.knownUpdate()?.let { v ->
                 card(Tone.OK) {
-                    heading("KidShield $v is available")
+                    heading("SafeShield Kids $v is available")
                     button("Open About & updates", style = ButtonStyle.PRIMARY) { open(AboutActivity::class.java) }
                 }
             }
@@ -94,7 +111,7 @@ class DashboardActivity : ParentActivity() {
                     status(VpnState.alwaysOn == true, "Always-on VPN")
                     if (VpnState.lockdown == true) {
                         status(false, "\"Block connections without VPN\" is ON — it blocks the internet. " +
-                            "Settings → VPN → KidShield gear → turn it off.")
+                            "Settings → VPN → SafeShield Kids gear → turn it off.")
                     }
                 }
                 status(DeviceOwner.isAdminActive(activity), "Device admin")

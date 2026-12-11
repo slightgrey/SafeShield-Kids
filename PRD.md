@@ -1,4 +1,4 @@
-# PRD — KidShield (working name)
+# PRD — SafeShield Kids (formerly KidShield)
 
 Android app that blocks adult content on a child's phone using an on-device (local) VPN DNS filter. Installed by APK only — no PC, no USB, no server.
 

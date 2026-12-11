@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">KidShield</string>
+    <string name="app_name">SafeShield Kids</string>
     <string name="channel_protection">Protection status</string>
     <string name="channel_parent">Parent access</string>
     <string name="notif_active">Protection active</string>
     <string name="notif_parent_access">Tap to open parent settings</string>
-    <string name="admin_disable_warning">This turns off KidShield\'s protection. Ask a parent before continuing.</string>
+    <string name="admin_disable_warning">This turns off SafeShield Kids\' protection. Ask a parent before continuing.</string>
 </resources>

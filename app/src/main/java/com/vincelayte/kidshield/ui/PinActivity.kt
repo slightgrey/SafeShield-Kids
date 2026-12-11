@@ -53,10 +53,10 @@ class PinActivity : Activity() {
     }
 
     private fun buildVerify() = setForm {
-        header("KidShield", subtitle = "Parents only")
+        header("SafeShield Kids", subtitle = "Parents only")
         card {
             title("Enter your PIN")
-            text("Enter the parent PIN to manage KidShield.")
+            text("Enter the parent PIN to manage SafeShield Kids.")
             val pin = edit("PIN", pin = true)
             submit = button("Unlock", style = ButtonStyle.PRIMARY) { check(pin) }
             message = alert("")
@@ -66,10 +66,10 @@ class PinActivity : Activity() {
     }
 
     private fun buildCreate() = setForm {
-        header("KidShield", subtitle = "Parents only")
+        header("SafeShield Kids", subtitle = "Parents only")
         card {
             title("Create a parent PIN")
-            text("4 to 6 digits. You'll need it every time you open KidShield. Don't share it with your child.")
+            text("4 to 6 digits. You'll need it every time you open SafeShield Kids. Don't share it with your child.")
             val pin = edit("New PIN", pin = true)
             val confirm = edit("Repeat PIN", pin = true)
             submit = button("Save PIN", style = ButtonStyle.PRIMARY) { save(pin, confirm, null) }

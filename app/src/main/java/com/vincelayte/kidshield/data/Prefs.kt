@@ -12,8 +12,12 @@ object Prefs {
     fun init(context: Context) {
         if (!::sp.isInitialized) {
             sp = context.applicationContext.getSharedPreferences("kidshield", Context.MODE_PRIVATE)
+            // 1.2.0: the GitHub repo was renamed KidShield → SafeShield-Kids (GitHub redirects, but use the new URL).
+            if (sp.getString("update_url", null) == OLD_DEFAULT_UPDATE_URL) updateUrl = DEFAULT_UPDATE_URL
         }
     }
+
+    private const val OLD_DEFAULT_UPDATE_URL = "https://github.com/slightgrey/KidShield/releases/latest/download/blocklist.txt"
 
     // Setup / UI
     var setupComplete by bool("setup_complete", false)
@@ -28,7 +32,7 @@ object Prefs {
     var pauseBoot by int("pause_boot", -1)
 
     // Blocklist
-    const val DEFAULT_UPDATE_URL = "https://github.com/slightgrey/KidShield/releases/latest/download/blocklist.txt"
+    const val DEFAULT_UPDATE_URL = "https://github.com/slightgrey/SafeShield-Kids/releases/latest/download/blocklist.txt"
     var updateUrl by string("update_url", DEFAULT_UPDATE_URL)
     var listSource by string("list_source", "bundled")
     var listCount by int("list_count", 0)

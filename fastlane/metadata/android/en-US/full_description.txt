@@ -1,6 +1,6 @@
-<p>KidShield blocks adult websites on your child's Android phone. It checks every website name the phone looks up against a list of about 469,000 adult sites and stops the blocked ones before they load. It also forces SafeSearch on Google, Bing, DuckDuckGo and YouTube.</p>
+<p>SafeShield Kids blocks adult websites on your child's Android phone. It checks every website name the phone looks up against a list of about 469,000 adult sites and stops the blocked ones before they load. It also forces SafeSearch on Google, Bing, DuckDuckGo and YouTube.</p>
 
-<p>Everything runs on the phone. There is no account, no subscription and no cloud service, and KidShield doesn't store browsing history: the only thing it keeps is a count of how many lookups were blocked today. Settings are locked behind a parent PIN, and the app icon can be hidden after setup.</p>
+<p>Everything runs on the phone. There is no account, no subscription and no cloud service, and SafeShield Kids doesn't store browsing history: the only thing it keeps is a count of how many lookups were blocked today. Settings are locked behind a parent PIN, and the app icon can be hidden after setup.</p>
 
 <h2>Features</h2>
 <ul>

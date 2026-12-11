@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build KidShield's bundled blocklist (TASK 3.1).
+"""Build SafeShield Kids' bundled blocklist (TASK 3.1).
 
 Downloads the StevenBlack porn-only hosts file and the OISD NSFW wildcard list,
 normalises them, removes duplicates and entries already covered by a parent
@@ -51,7 +51,7 @@ NEVER_BLOCK_TREE = {"github.com", "githubusercontent.com"}
 
 
 def fetch(url: str) -> str:
-    req = urllib.request.Request(url, headers={"User-Agent": "kidshield-blocklist-builder"})
+    req = urllib.request.Request(url, headers={"User-Agent": "safeshield-kids-blocklist-builder"})
     with urllib.request.urlopen(req, timeout=120) as r:
         return r.read().decode("utf-8", "replace")
 

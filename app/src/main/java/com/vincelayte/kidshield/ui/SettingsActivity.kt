@@ -63,7 +63,7 @@ class SettingsActivity : ParentActivity() {
 
             card {
                 heading("Family DNS")
-                note("Where lookups go after KidShield's own check. These services block adult sites too.")
+                note("Where lookups go after SafeShield Kids' own check. These services block adult sites too.")
                 val providers = UpstreamProvider.entries
                 choice(providers.map { it.label }, providers.indexOfFirst { it.key == Prefs.upstream }) { i ->
                     Prefs.upstream = providers[i].key
@@ -93,7 +93,7 @@ class SettingsActivity : ParentActivity() {
                 heading("App icon")
                 val hidden = LauncherIcon.isHidden(activity)
                 status(if (hidden) Tone.OK else Tone.WARN, if (hidden) "Icon hidden" else "Icon visible")
-                note("Reopen KidShield any time: dial *#*#5437#*#*, tap the notification, or Settings → VPN → gear.")
+                note("Reopen SafeShield Kids any time: dial *#*#5437#*#*, tap the notification, or Settings → VPN → gear.")
                 button(if (hidden) "Show the icon" else "Hide the icon") {
                     LauncherIcon.setHidden(activity, !hidden)
                     say(if (hidden) "Icon shown." else "Icon hidden. Reopen with *#*#5437#*#*, the notification, or Settings → VPN → gear.")
@@ -105,9 +105,9 @@ class SettingsActivity : ParentActivity() {
 
             section("Danger zone")
             card {
-                heading("Remove KidShield")
+                heading("Remove SafeShield Kids")
                 note("Turns off all protection and lets you uninstall the app.")
-                button("Remove KidShield…", style = ButtonStyle.DANGER) { confirmRemove() }
+                button("Remove SafeShield Kids…", style = ButtonStyle.DANGER) { confirmRemove() }
             }
         }
     }
@@ -147,7 +147,7 @@ class SettingsActivity : ParentActivity() {
 
     private fun confirmRemove() {
         AlertDialog.Builder(this)
-            .setTitle("Remove KidShield?")
+            .setTitle("Remove SafeShield Kids?")
             .setMessage("This turns off filtering, removes device admin" +
                 (if (DeviceOwner.isDeviceOwner(this)) " and Device Owner (re-adding it needs ADB)" else "") +
                 ", and opens the uninstall screen.")

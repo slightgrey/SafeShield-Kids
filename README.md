@@ -1,10 +1,12 @@
-<p align="center"><img src="fastlane/metadata/android/en-US/images/featureGraphic.png" alt="KidShield" width="720"></p>
+<p align="center"><img src="fastlane/metadata/android/en-US/images/featureGraphic.png" alt="SafeShield Kids" width="720"></p>
 
-# KidShield
+# SafeShield Kids
 
-KidShield blocks adult websites on your child's Android phone and forces SafeSearch on Google, Bing, DuckDuckGo and YouTube. Everything runs on the phone. There's no account, no subscription and no cloud service, and it doesn't keep browsing history.
+SafeShield Kids blocks adult websites on your child's Android phone and forces SafeSearch on Google, Bing, DuckDuckGo and YouTube. Everything runs on the phone. There's no account, no subscription and no cloud service, and it doesn't keep browsing history.
 
-**[Download the latest APK](https://github.com/slightgrey/KidShield/releases/latest)** · [App page](https://android.vincelayte.me/app/kidshield/) · [Setup guide](INSTALL.md)
+*Formerly KidShield: renamed in 1.2.0. The package name is still `com.vincelayte.kidshield`, so existing installs update in place.*
+
+**[Download the latest APK](https://github.com/slightgrey/SafeShield-Kids/releases/latest)** · [App page](https://android.vincelayte.me/app/safeshield-kids/) · [Setup guide](INSTALL.md)
 
 <p align="center">
   <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/1.png" alt="Dashboard: protection active, sites and ads blocked today, blocklist, tamper protection" width="180">
@@ -27,7 +29,7 @@ KidShield blocks adult websites on your child's Android phone and forces SafeSea
   - starts on boot and after updates, and restarts within seconds after a crash;
   - device admin blocks uninstalling;
   - optional Device Owner mode.
-- **Parent PIN** with a lockout after 5 wrong tries. The icon can be hidden. To reopen the app, dial `*#*#5437#*#*`, tap the gear next to KidShield in VPN settings, or tap the notification.
+- **Parent PIN** with a lockout after 5 wrong tries. The icon can be hidden. To reopen the app, dial `*#*#5437#*#*`, tap the gear next to SafeShield Kids in VPN settings, or tap the notification.
 - **Guided setup** with a self-test, including the extra steps Xiaomi, Redmi and POCO phones need.
 - **Your own lists:** block or allow extra sites, or pause for 15 minutes or an hour. The blocklist updates itself every week.
 - **Optional ad blocking** (off by default): about 105,000 ad and tracking domains (StevenBlack unified hosts + OISD small), which covers ads in many games and apps. YouTube ads can't be blocked by DNS, and rewarded ads in games stop giving rewards.
@@ -37,16 +39,16 @@ KidShield blocks adult websites on your child's Android phone and forces SafeSea
 
 Read **[INSTALL.md](INSTALL.md)**. Setup takes about 10 minutes on the child's phone. Two things matter most:
 
-- Turn **Always-on VPN** on, but leave **Block connections without VPN** off. KidShield only filters DNS, so that setting would cut off the whole internet.
+- Turn **Always-on VPN** on, but leave **Block connections without VPN** off. SafeShield Kids only filters DNS, so that setting would cut off the whole internet.
 - On Xiaomi, Redmi and POCO phones, lock Settings with **App lock**. HyperOS lets anyone tap Force stop, even on a device admin app.
 
 Android 8.0 or newer. The APK isn't on Google Play, so Android will show an "unknown app" warning.
 
 ## How it works
 
-KidShield uses Android's `VpnService`, but it isn't a real VPN. The tunnel only covers DNS: a private DNS address, plus the well-known public DNS and DoH server addresses. All other traffic goes out normally, which keeps it fast and light on battery.
+SafeShield Kids uses Android's `VpnService`, but it isn't a real VPN. The tunnel only covers DNS: a private DNS address, plus the well-known public DNS and DoH server addresses. All other traffic goes out normally, which keeps it fast and light on battery.
 
-For each lookup, KidShield does one of the following:
+For each lookup, SafeShield Kids does one of the following:
 - **Blocked name:** answers `0.0.0.0` / `::`.
 - **Search engine:** answers with the SafeSearch address (for example `forcesafesearch.google.com`).
 - **Anything else:** forwards the query to a family-safe resolver. If no family resolver can be reached, it falls back to the network's own DNS.
@@ -56,7 +58,7 @@ The list is kept in a packed, sorted byte array, about 10 MB in memory with fast
 **Limits:**
 - It blocks whole sites by name, so adult content inside mixed sites (Reddit, X) isn't filtered.
 - A child who knows Android well can turn the VPN off in Settings unless Family Link or Device Owner prevents it.
-- If KidShield is stopped, the internet keeps working unfiltered.
+- If SafeShield Kids is stopped, the internet keeps working unfiltered.
 
 Details are in [PRD.md](PRD.md).
 
@@ -73,10 +75,10 @@ Requires JDK 17+ (Android Studio's bundled JBR works). To rebuild the bundled bl
 ## Releases
 
 Each release is tagged `vX.Y.Z` and must attach:
-- `KidShield-vX.Y.Z.apk`
+- `SafeShield-Kids-vX.Y.Z.apk`
 - `blocklist.txt` and `adblock.txt`, because the app's weekly update downloads them from the latest release.
 
-The in-app updater finds the APK through GitHub's latest-release API (`KidShield-*.apk`) and refuses it unless the asset has a SHA-256 digest that matches the download.
+The in-app updater finds the APK through GitHub's latest-release API (`SafeShield-Kids-*.apk`, or the old `KidShield-*.apk` name) and refuses it unless the asset has a SHA-256 digest that matches the download. Version 1.1.0 only knows the old name, so release 1.2.0 also attaches the same APK as `KidShield-v1.2.0.apk`.
 
 Changes are listed in [CHANGELOG.md](CHANGELOG.md).
 

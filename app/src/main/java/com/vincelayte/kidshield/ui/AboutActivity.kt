@@ -20,7 +20,7 @@ class AboutActivity : ParentActivity() {
             available = AppUpdater.lastRelease?.takeIf { AppUpdater.isNewer(it.version, AppUpdater.currentVersion) }
         }
         setForm {
-            header("About", subtitle = "KidShield ${BuildConfig.VERSION_NAME} · build ${BuildConfig.VERSION_CODE}", onBack = { finish() })
+            header("About", subtitle = "SafeShield Kids ${BuildConfig.VERSION_NAME} · build ${BuildConfig.VERSION_CODE}", onBack = { finish() })
 
             section("Updates")
             val release = available
@@ -46,7 +46,7 @@ class AboutActivity : ParentActivity() {
                 }
                 if (Prefs.appUpdateResult.isNotEmpty()) note("Last check: ${Prefs.appUpdateResult}")
                 if (!AppUpdater.canInstall(activity)) {
-                    note("To install updates from here, allow \"Install unknown apps\" for KidShield. " +
+                    note("To install updates from here, allow \"Install unknown apps\" for SafeShield Kids. " +
                         "You'll be taken there when you install.")
                 }
                 row(
@@ -69,14 +69,14 @@ class AboutActivity : ParentActivity() {
                     "SafeSearch uses Google's and YouTube's own restricted-mode addresses.")
                 note("Thanks to everyone who maintains these lists — they do the hard part.")
                 row(
-                    "Source code" to { openUrl("https://github.com/slightgrey/KidShield") },
+                    "Source code" to { openUrl("https://github.com/slightgrey/SafeShield-Kids") },
                     "Website" to { openUrl("https://android.vincelayte.me/app/kidshield/") },
                 )
             }
 
             section("License")
             card {
-                text("KidShield is free and open source under the MIT License.")
+                text("SafeShield Kids is free and open source under the MIT License.")
                 note("The bundled lists keep their own licenses; see NOTICE.txt in the app and the source code.")
             }
         }
@@ -90,7 +90,7 @@ class AboutActivity : ParentActivity() {
             available = (result as? AppUpdater.Check.Available)?.release
             when (result) {
                 is AppUpdater.Check.Available -> say("Version ${result.release.version} is available.")
-                is AppUpdater.Check.UpToDate -> say("KidShield is up to date.")
+                is AppUpdater.Check.UpToDate -> say("SafeShield Kids is up to date.")
                 is AppUpdater.Check.Failed -> say("Couldn't check: ${result.message}")
             }
             render()
@@ -99,7 +99,7 @@ class AboutActivity : ParentActivity() {
 
     private fun install(release: AppUpdater.Release) {
         if (!AppUpdater.canInstall(this)) {
-            say("Allow \"Install unknown apps\" for KidShield, then come back and tap install again.")
+            say("Allow \"Install unknown apps\" for SafeShield Kids, then come back and tap install again.")
             try {
                 startActivity(Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:$packageName")))
             } catch (_: Exception) {

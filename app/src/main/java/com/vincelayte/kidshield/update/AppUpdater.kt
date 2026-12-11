@@ -33,8 +33,8 @@ import javax.net.ssl.HttpsURLConnection
  */
 object AppUpdater {
     private const val TAG = "KidShield"
-    private const val API = "https://api.github.com/repos/slightgrey/KidShield/releases/latest"
-    const val RELEASES_PAGE = "https://github.com/slightgrey/KidShield/releases"
+    private const val API = "https://api.github.com/repos/slightgrey/SafeShield-Kids/releases/latest"
+    const val RELEASES_PAGE = "https://github.com/slightgrey/SafeShield-Kids/releases"
     private const val MAX_APK_BYTES = 50L * 1024 * 1024
     private const val ID_UPDATE = 3
     private const val DAY_MS = 24 * 60 * 60_000L
@@ -102,7 +102,7 @@ object AppUpdater {
         val conn = URL(API).openConnection() as HttpsURLConnection
         conn.connectTimeout = 15_000
         conn.readTimeout = 30_000
-        conn.setRequestProperty("User-Agent", "KidShield/$currentVersion")
+        conn.setRequestProperty("User-Agent", "SafeShield-Kids/$currentVersion")
         conn.setRequestProperty("Accept", "application/vnd.github+json")
         try {
             val code = conn.responseCode
@@ -110,27 +110,33 @@ object AppUpdater {
             val json = JSONObject(conn.inputStream.bufferedReader().use { it.readText() })
             val tag = json.getString("tag_name")
             val assets = json.getJSONArray("assets")
-            for (i in 0 until assets.length()) {
-                val a = assets.getJSONObject(i)
-                val name = a.getString("name")
-                if (!name.startsWith("KidShield-") || !name.endsWith(".apk")) continue
-                val digest = a.optString("digest", "")
-                if (!digest.startsWith("sha256:")) error("the release has no checksum for $name")
-                return Release(
-                    tag = tag,
-                    version = tag.removePrefix("v"),
-                    apkName = name,
-                    apkUrl = a.getString("browser_download_url"),
-                    sha256 = digest.removePrefix("sha256:").lowercase(),
-                    size = a.optLong("size", 0L),
-                    notes = cleanNotes(json.optString("body", "")),
-                )
-            }
-            error("release $tag has no APK")
+            val byName = (0 until assets.length()).map { assets.getJSONObject(it) }.associateBy { it.getString("name") }
+            val name = pickApk(byName.keys) ?: error("release $tag has no APK")
+            val a = byName.getValue(name)
+            val digest = a.optString("digest", "")
+            if (!digest.startsWith("sha256:")) error("the release has no checksum for $name")
+            return Release(
+                tag = tag,
+                version = tag.removePrefix("v"),
+                apkName = name,
+                apkUrl = a.getString("browser_download_url"),
+                sha256 = digest.removePrefix("sha256:").lowercase(),
+                size = a.optLong("size", 0L),
+                notes = cleanNotes(json.optString("body", "")),
+            )
         } finally {
             conn.disconnect()
         }
     }
+
+    /**
+     * The release APK among the asset names: `SafeShield-Kids-*.apk`, or the pre-1.2.0 name `KidShield-*.apk`
+     * (1.2.0 ships both so that 1.1.0, which only knows the old name, can update).
+     */
+    internal fun pickApk(names: Collection<String>): String? =
+        APK_PREFIXES.firstNotNullOfOrNull { prefix -> names.firstOrNull { it.startsWith(prefix) && it.endsWith(".apk") } }
+
+    private val APK_PREFIXES = listOf("SafeShield-Kids-", "KidShield-")
 
     /** Release notes are Markdown written for GitHub; keep the text above the download table, unformatted. */
     internal fun cleanNotes(body: String): String = body
@@ -157,7 +163,7 @@ object AppUpdater {
         return false
     }
 
-    /** True when Android lets KidShield ask to install apps ("Install unknown apps"). */
+    /** True when Android lets the app ask to install apps ("Install unknown apps"). */
     fun canInstall(context: Context) = context.packageManager.canRequestPackageInstalls()
 
     /**
@@ -174,7 +180,7 @@ object AppUpdater {
         conn.connectTimeout = 20_000
         conn.readTimeout = 60_000
         conn.instanceFollowRedirects = true
-        conn.setRequestProperty("User-Agent", "KidShield/$currentVersion")
+        conn.setRequestProperty("User-Agent", "SafeShield-Kids/$currentVersion")
         try {
             val code = conn.responseCode
             if (code != HttpURLConnection.HTTP_OK) error("download failed (HTTP $code)")
@@ -254,8 +260,8 @@ object AppUpdater {
         Notifications.ensureChannels(context)
         val n = Notification.Builder(context, Notifications.CHANNEL_PARENT)
             .setSmallIcon(R.drawable.ic_stat_shield)
-            .setContentTitle("KidShield ${release.version} is available")
-            .setContentText("Parents: open KidShield → About & updates to install it.")
+            .setContentTitle("SafeShield Kids ${release.version} is available")
+            .setContentText("Parents: open SafeShield Kids → About & updates to install it.")
             .setAutoCancel(true)
             .setContentIntent(Notifications.openAppIntent(context, 3, openAbout = true))
             .build()

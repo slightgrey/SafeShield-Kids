@@ -1,4 +1,4 @@
-KidShield bundles an adult-site blocklist (blocklist.txt) and an optional ad list (adblock.txt)
+SafeShield Kids bundles an adult-site blocklist (blocklist.txt) and an optional ad list (adblock.txt)
 built from these third-party lists.
 They are distributed as separate data files under their own licences.
 

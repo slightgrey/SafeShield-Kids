@@ -43,7 +43,7 @@ class SetupActivity : ParentActivity() {
     override fun render() {
         FilterVpnService.refreshState()
         setForm {
-            header("Set up KidShield", subtitle = "Step ${step + 1} of $STEPS", progress = step to STEPS)
+            header("Set up SafeShield Kids", subtitle = "Step ${step + 1} of $STEPS", progress = step to STEPS)
             navNext = true
             card {
                 when (step) {
@@ -75,7 +75,7 @@ class SetupActivity : ParentActivity() {
 
     private fun Form.stepPin() {
         title("Create a parent PIN")
-        text("The PIN protects KidShield's settings. Your child must not know it.")
+        text("The PIN protects SafeShield Kids' settings. Your child must not know it.")
         if (PinManager.hasPin()) {
             status(true, "PIN is set")
             button("Change PIN") { startActivityForResult(PinActivity.changeIntent(activity), REQ_PIN) }
@@ -87,7 +87,7 @@ class SetupActivity : ParentActivity() {
 
     private fun Form.stepVpn() {
         title("Allow the filter")
-        text("KidShield filters adult sites with an on-phone VPN. Only website name lookups pass through it — " +
+        text("SafeShield Kids filters adult sites with an on-phone VPN. Only website name lookups pass through it — " +
             "nothing leaves the phone except normal DNS queries to a family-safe resolver.")
         val granted = VpnService.prepare(activity) == null
         status(granted, if (granted) "VPN permission granted" else "VPN permission needed")
@@ -107,8 +107,8 @@ class SetupActivity : ParentActivity() {
 
     private fun Form.stepNotifications() {
         title("Allow notifications")
-        text("KidShield shows a silent \"Protection active\" notification. Tapping it is one of the ways to reopen " +
-            "KidShield once its icon is hidden.")
+        text("SafeShield Kids shows a silent \"Protection active\" notification. Tapping it is one of the ways to reopen " +
+            "SafeShield Kids once its icon is hidden.")
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             val ok = activity.checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
             status(ok, if (ok) "Notifications allowed" else "Notifications not allowed")
@@ -123,7 +123,7 @@ class SetupActivity : ParentActivity() {
 
     private fun Form.stepAdmin() {
         title("Protect against uninstall")
-        text("As a device admin, KidShield can't be uninstalled or force-stopped until a parent deactivates it.")
+        text("As a device admin, SafeShield Kids can't be uninstalled or force-stopped until a parent deactivates it.")
         val ok = DeviceOwner.isAdminActive(activity)
         status(ok, if (ok) "Device admin active" else "Device admin not active")
         if (!ok) button("Activate device admin", style = ButtonStyle.PRIMARY) {
@@ -131,13 +131,13 @@ class SetupActivity : ParentActivity() {
                 Intent(DevicePolicyManager.ACTION_ADD_DEVICE_ADMIN)
                     .putExtra(DevicePolicyManager.EXTRA_DEVICE_ADMIN, AdminReceiver.component(activity))
                     .putExtra(DevicePolicyManager.EXTRA_ADD_EXPLANATION,
-                        "Stops KidShield from being uninstalled without the parent."),
+                        "Stops SafeShield Kids from being uninstalled without the parent."),
                 REQ_ADMIN,
             )
         }
         if (Device.isXiaomi) {
             heading("Xiaomi / Redmi / POCO: lock Settings")
-            text("HyperOS still lets anyone tap \"Force stop\", which switches protection off until KidShield is " +
+            text("HyperOS still lets anyone tap \"Force stop\", which switches protection off until SafeShield Kids is " +
                 "reopened. Use App lock to protect Settings with a password your child doesn't know:\n" +
                 "Security → App lock → turn on for Settings and Security.")
             button("Open Security app") {
@@ -150,11 +150,11 @@ class SetupActivity : ParentActivity() {
 
     private fun Form.stepAlwaysOn() {
         title("Turn on Always-on VPN")
-        text("In the screen that opens, tap the gear next to KidShield and:\n" +
+        text("In the screen that opens, tap the gear next to SafeShield Kids and:\n" +
             "  • turn ON \"Always-on VPN\"\n" +
             "  • leave OFF \"Block connections without VPN\"\n\n" +
             "Always-on keeps protection running after reboots. \"Block connections without VPN\" must stay " +
-            "off: KidShield only filters website lookups, so that option would cut off the whole internet.")
+            "off: SafeShield Kids only filters website lookups, so that option would cut off the whole internet.")
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             status(VpnState.alwaysOn == true, "Always-on VPN is on")
             status(VpnState.lockdown != true,
@@ -166,15 +166,15 @@ class SetupActivity : ParentActivity() {
     }
 
     private fun Form.stepBattery() {
-        title("Keep KidShield running")
+        title("Keep SafeShield Kids running")
         val ok = hasUnrestrictedBattery()
-        text("Battery saving can stop the filter. KidShield needs unrestricted battery use (\"Allow background usage\" ON).")
+        text("Battery saving can stop the filter. SafeShield Kids needs unrestricted battery use (\"Allow background usage\" ON).")
         status(ok, if (ok) "Battery use is unrestricted" else "Battery use is restricted")
         button(if (ok) "Check battery settings" else "Allow background usage", style = ButtonStyle.PRIMARY) { openBatterySettings() }
         note("Once device admin is active (step 4), Android keeps this ON and greys it out.")
         if (Device.isXiaomi) {
             heading("Xiaomi / Redmi / POCO")
-            text("1. Autostart: turn KidShield ON.\n" +
+            text("1. Autostart: turn SafeShield Kids ON.\n" +
                 "2. App info: turn \"Pause app activity if unused\" OFF.\n" +
                 "3. Older MIUI only: App info → Battery saver → \"No restrictions\".")
             button("Open Autostart") { openMiuiAutostart() }
@@ -241,9 +241,9 @@ class SetupActivity : ParentActivity() {
                     render()
                 }
             }
-            heading("How to reopen KidShield later")
+            heading("How to reopen SafeShield Kids later")
             text("• Dial *#*#5437#*#* in the phone app\n" +
-                "• Settings → VPN → tap the gear next to KidShield\n" +
+                "• Settings → VPN → tap the gear next to SafeShield Kids\n" +
                 "• Tap the \"Protection active\" notification")
             if (r.passed) {
                 button("Finish and hide the icon", style = ButtonStyle.PRIMARY) { finishSetup(hide = true) }

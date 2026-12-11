@@ -79,7 +79,7 @@ object Updater {
         conn.connectTimeout = 20_000
         conn.readTimeout = 60_000
         conn.instanceFollowRedirects = true
-        conn.setRequestProperty("User-Agent", "KidShield")
+        conn.setRequestProperty("User-Agent", "SafeShield-Kids")
         try {
             val code = conn.responseCode
             if (code != HttpURLConnection.HTTP_OK) {

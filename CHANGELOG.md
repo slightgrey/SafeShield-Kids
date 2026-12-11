@@ -1,6 +1,12 @@
 # Changelog
 
-Versions follow [Semantic Versioning](https://semver.org/). Each release is tagged `vX.Y.Z` on GitHub and ships `KidShield-vX.Y.Z.apk`, `blocklist.txt` and (from 1.1.0) `adblock.txt`. `versionCode` goes up by 1 for every release.
+Versions follow [Semantic Versioning](https://semver.org/). Each release is tagged `vX.Y.Z` on GitHub and ships `SafeShield-Kids-vX.Y.Z.apk` (`KidShield-vX.Y.Z.apk` up to 1.1.0), `blocklist.txt` and (from 1.1.0) `adblock.txt`. `versionCode` goes up by 1 for every release.
+
+## 1.2.0 — 2026-12-11
+
+- **KidShield is now SafeShield Kids.** The name KidShield was already taken. The GitHub repo moved to [slightgrey/SafeShield-Kids](https://github.com/slightgrey/SafeShield-Kids); old links redirect. The package name (`com.vincelayte.kidshield`) is unchanged, so 1.2.0 installs over earlier versions and keeps the PIN and settings.
+- Fixed: the screen could flicker when the app opened, and the dashboard could jump while it refreshed.
+- The in-app updater looks for `SafeShield-Kids-*.apk`. This release also carries the APK as `KidShield-v1.2.0.apk` so that 1.1.0 can find it.
 
 ## 1.1.0 — 2026-12-11
 

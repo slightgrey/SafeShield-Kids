@@ -14,5 +14,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "KidShield"
+rootProject.name = "SafeShield-Kids"
 include(":app")

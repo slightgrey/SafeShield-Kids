@@ -357,14 +357,19 @@ class Form(
     }
 }
 
+/** The parts of a form screen that stay in place between renders (see [setForm]). */
+private class FormShell(val statusStrip: View, val scroll: ScrollView)
+
 /**
- * Replaces the activity's content with a scrolling screen: optional green header, then a padded column.
- * Pads for system bars and the keyboard; the status-bar strip takes the header colour.
+ * Shows a scrolling screen: optional green header, then a padded column. Pads for system bars and the
+ * keyboard; the status-bar strip takes the header colour.
+ *
+ * The first call builds the screen. Later calls (re-renders) only swap the scroll view's content, so the
+ * status-bar strip keeps its height and the scroll position is kept: rebuilding the whole screen made it
+ * jump for a frame (the "flicker" when the dashboard refreshed).
  */
 fun Activity.setForm(build: Form.() -> Unit) {
     val p = Palette(this)
-    val previousScroll = ((findViewById<ViewGroup>(android.R.id.content)?.getChildAt(0) as? LinearLayout)
-        ?.getChildAt(1) as? ScrollView)?.scrollY ?: 0
     val density = resources.displayMetrics.density
     val headerHost = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
     val column = LinearLayout(this).apply {
@@ -381,6 +386,24 @@ fun Activity.setForm(build: Form.() -> Unit) {
         addView(headerHost)
         addView(column)
     }
+
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+        window.insetsController?.setSystemBarsAppearance(
+            (if (hasHeader || p.night) 0 else WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS) or
+                (if (p.night) 0 else WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS),
+            WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS or WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS,
+        )
+    }
+
+    val existing = findViewById<ViewGroup>(android.R.id.content)?.getChildAt(0)?.tag as? FormShell
+    if (existing != null) {
+        // Re-render: ScrollView keeps its scrollY across the swap and clamps it at the next layout.
+        existing.statusStrip.setBackgroundColor(if (hasHeader) p.header else p.bg)
+        existing.scroll.removeAllViews()
+        existing.scroll.addView(content)
+        return
+    }
+
     val scroll = ScrollView(this).apply {
         setBackgroundColor(p.bg)
         isFillViewport = true
@@ -393,6 +416,7 @@ fun Activity.setForm(build: Form.() -> Unit) {
         setBackgroundColor(p.bg)
         addView(statusStrip, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0))
         addView(scroll, LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f))
+        tag = FormShell(statusStrip, scroll)
     }
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
         screen.setOnApplyWindowInsetsListener { v, insets ->
@@ -403,17 +427,11 @@ fun Activity.setForm(build: Form.() -> Unit) {
             statusStrip.requestLayout()
             WindowInsets.CONSUMED
         }
-        window.insetsController?.setSystemBarsAppearance(
-            (if (hasHeader || p.night) 0 else WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS) or
-                (if (p.night) 0 else WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS),
-            WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS or WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS,
-        )
     } else {
         screen.fitsSystemWindows = true
     }
     window.setBackgroundDrawable(ColorDrawable(p.bg))
     setContentView(screen)
-    if (previousScroll > 0) scroll.post { scroll.scrollTo(0, previousScroll) }
 }
 
 /** Runs [work] on a background thread and delivers the result on the UI thread. */
