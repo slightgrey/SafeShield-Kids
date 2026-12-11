@@ -1,0 +1,1 @@
+KidShield is now SafeShield Kids: new name, same app. Installs over earlier versions and keeps your PIN and settings. Fixed: the screen could flicker when the app opened.

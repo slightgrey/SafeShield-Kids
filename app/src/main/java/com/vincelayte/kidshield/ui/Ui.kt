@@ -387,8 +387,10 @@ fun Activity.setForm(build: Form.() -> Unit) {
         addView(column)
     }
 
-    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
-        window.insetsController?.setSystemBarsAppearance(
+    // Only once the window has its decor view: before that, Window.getInsetsController() throws on Android 17.
+    fun applyBarAppearance() {
+        if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) return
+        window.decorView.windowInsetsController?.setSystemBarsAppearance(
             (if (hasHeader || p.night) 0 else WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS) or
                 (if (p.night) 0 else WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS),
             WindowInsetsController.APPEARANCE_LIGHT_STATUS_BARS or WindowInsetsController.APPEARANCE_LIGHT_NAVIGATION_BARS,
@@ -401,6 +403,7 @@ fun Activity.setForm(build: Form.() -> Unit) {
         existing.statusStrip.setBackgroundColor(if (hasHeader) p.header else p.bg)
         existing.scroll.removeAllViews()
         existing.scroll.addView(content)
+        applyBarAppearance()
         return
     }
 
@@ -432,6 +435,7 @@ fun Activity.setForm(build: Form.() -> Unit) {
     }
     window.setBackgroundDrawable(ColorDrawable(p.bg))
     setContentView(screen)
+    applyBarAppearance()
 }
 
 /** Runs [work] on a background thread and delivers the result on the UI thread. */

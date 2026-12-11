@@ -131,7 +131,7 @@ object AppUpdater {
 
     /**
      * The release APK among the asset names: `SafeShield-Kids-*.apk`, or the pre-1.2.0 name `KidShield-*.apk`
-     * (1.2.0 ships both so that 1.1.0, which only knows the old name, can update).
+     * (1.2.x releases ship both so that 1.1.0, which only knows the old name, can update).
      */
     internal fun pickApk(names: Collection<String>): String? =
         APK_PREFIXES.firstNotNullOfOrNull { prefix -> names.firstOrNull { it.startsWith(prefix) && it.endsWith(".apk") } }

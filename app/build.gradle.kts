@@ -19,8 +19,8 @@ android {
         applicationId = "com.vincelayte.kidshield"
         minSdk = 26
         targetSdk = 35
-        versionCode = 4
-        versionName = "1.2.0"
+        versionCode = 5
+        versionName = "1.2.1"
         // `-Pscreenshots=true`: release-signed build without FLAG_SECURE, for store screenshots only. Never publish it.
         buildConfigField("boolean", "SCREENSHOTS", (project.findProperty("screenshots") == "true").toString())
     }

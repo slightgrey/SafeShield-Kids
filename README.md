@@ -78,7 +78,7 @@ Each release is tagged `vX.Y.Z` and must attach:
 - `SafeShield-Kids-vX.Y.Z.apk`
 - `blocklist.txt` and `adblock.txt`, because the app's weekly update downloads them from the latest release.
 
-The in-app updater finds the APK through GitHub's latest-release API (`SafeShield-Kids-*.apk`, or the old `KidShield-*.apk` name) and refuses it unless the asset has a SHA-256 digest that matches the download. Version 1.1.0 only knows the old name, so release 1.2.0 also attaches the same APK as `KidShield-v1.2.0.apk`.
+The in-app updater finds the APK through GitHub's latest-release API (`SafeShield-Kids-*.apk`, or the old `KidShield-*.apk` name) and refuses it unless the asset has a SHA-256 digest that matches the download. Version 1.1.0 only knows the old name, so 1.2.x releases also attach the same APK as `KidShield-vX.Y.Z.apk`.
 
 Changes are listed in [CHANGELOG.md](CHANGELOG.md).
 
