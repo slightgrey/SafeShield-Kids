@@ -1,0 +1,1 @@
+First release: adult-site blocking, SafeSearch for Google, Bing, DuckDuckGo and YouTube, parent PIN, guided setup with self-test, hidden icon, weekly blocklist updates.

@@ -1,0 +1,16 @@
+<p>KidShield blocks adult websites on your child's Android phone. It checks every website name the phone looks up against a list of about 467,000 adult sites and stops the blocked ones before they load. It also forces SafeSearch on Google, Bing, DuckDuckGo and YouTube.</p>
+
+<p>Everything runs on the phone. There is no account, no subscription and no cloud service, and KidShield doesn't store browsing history: the only thing it keeps is a count of how many lookups were blocked today. Settings are locked behind a parent PIN, and the app icon can be hidden after setup.</p>
+
+<h2>Features</h2>
+<ul>
+<li><b>Blocks adult sites</b> in every browser and app, on Wi-Fi and mobile data, using the StevenBlack and OISD lists.</li>
+<li><b>Forces SafeSearch</b> on Google (all country domains), Bing, DuckDuckGo and YouTube (moderate Restricted Mode).</li>
+<li><b>Closes common loopholes:</b> blocks secure DNS (DoH) servers, sends lookups to public DNS servers through the filter, and turns off Firefox's built-in secure DNS.</li>
+<li><b>Family DNS as a second layer:</b> lookups go to Cloudflare for Families (or CleanBrowsing / AdGuard Family), which block adult sites as well.</li>
+<li><b>Hard to switch off:</b> starts on boot and after updates, restarts itself within seconds after a crash, and uses device admin to block uninstalling.</li>
+<li><b>Parent PIN</b> with a lockout after 5 wrong tries; the icon can be hidden and the app reopened by dialling <b>*#*#5437#*#*</b>.</li>
+<li><b>Guided setup</b> with a built-in self-test, including the extra steps for Xiaomi, Redmi and POCO phones.</li>
+<li><b>Your own lists:</b> block or allow extra websites, pause for 15 minutes or an hour, and the blocklist updates itself every week.</li>
+<li><b>Light:</b> a 2.3 MB app that only routes website-name lookups, so other traffic and the battery aren't affected.</li>
+</ul>

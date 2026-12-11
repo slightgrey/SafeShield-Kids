@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- No policies: the admin is only used to block uninstall / force stop (FR-13).
+     Deprecated policies throw SecurityException on targetSdk 29+. -->
+<device-admin>
+    <uses-policies />
+</device-admin>

@@ -1,0 +1,26 @@
+# Gradle / build output
+.gradle/
+build/
+app/build/
+.kotlin/
+
+# Local machine config (SDK path)
+local.properties
+
+# Signing secrets — never commit
+keystore.properties
+*.jks
+*.keystore
+
+# IDE
+.idea/
+*.iml
+.vscode/
+captures/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Files staged for upload to android.vincelayte.me
+dist/
