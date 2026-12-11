@@ -24,3 +24,7 @@ Thumbs.db
 
 # Files staged for upload to android.vincelayte.me
 dist/
+
+# Internal planning notes (kept locally, not published)
+PRD.md
+TASKS.md

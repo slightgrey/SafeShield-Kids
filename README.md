@@ -60,8 +60,6 @@ The list is kept in a packed, sorted byte array, about 10 MB in memory with fast
 - A child who knows Android well can turn the VPN off in Settings unless Family Link or Device Owner prevents it.
 - If SafeShield Kids is stopped, the internet keeps working unfiltered.
 
-Details are in [PRD.md](PRD.md).
-
 ## Building
 
 ```
