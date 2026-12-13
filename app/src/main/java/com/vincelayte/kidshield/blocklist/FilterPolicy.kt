@@ -18,6 +18,8 @@ class FilterPolicy(
     val safeSearch: SafeSearch,
     /** Ad/tracker list; [DomainSet.EMPTY] while ad blocking is off. */
     val ads: DomainSet = DomainSet.EMPTY,
+    /** YouTube Restricted Mode; search engines always keep SafeSearch. */
+    val restrictYouTube: Boolean = true,
 ) {
     fun decide(name: String, paused: Boolean = false): Verdict {
         if (name.isEmpty() || name.indexOf('.') < 0 && name !in BuiltinLists.ADULT_TLDS) return Verdict.Forward
@@ -31,7 +33,7 @@ class FilterPolicy(
             if (main.matches(name)) return Verdict.Block
             if (ads.size > 0 && ads.matches(name)) return Verdict.BlockAd
         }
-        return safeSearch.target(name)?.let { Verdict.Rewrite(it) } ?: Verdict.Forward
+        return safeSearch.target(name, restrictYouTube)?.let { Verdict.Rewrite(it) } ?: Verdict.Forward
     }
 
     companion object {

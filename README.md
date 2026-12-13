@@ -19,12 +19,12 @@ SafeShield Kids blocks adult websites on your child's Android phone and forces S
 ## Features
 
 - **Blocks about 469,000 adult domains** in every browser and app, on Wi-Fi and mobile data (StevenBlack + OISD NSFW lists).
-- **Forces SafeSearch** on Google (all country domains), Bing, DuckDuckGo and YouTube.
+- **Forces SafeSearch** on Google (all country domains), Bing and DuckDuckGo, and Restricted Mode on YouTube. Restricted Mode also hides comments; parents can turn it off.
 - **Closes common loopholes:**
   - blocks secure-DNS (DoH) servers;
   - sends lookups for public DNS servers (8.8.8.8, 1.1.1.1 and others) through the filter;
   - turns off Firefox's automatic secure DNS.
-- **Family DNS as a second layer:** Cloudflare for Families by default, or CleanBrowsing or AdGuard Family.
+- **Family DNS as a second layer:** Cloudflare for Families by default, or CleanBrowsing or AdGuard Family. Parents who find that too strict can choose normal Google or Cloudflare DNS, or the network's own DNS.
 - **Hard to switch off:**
   - starts on boot and after updates, and restarts within seconds after a crash;
   - device admin blocks uninstalling;
@@ -51,7 +51,7 @@ SafeShield Kids uses Android's `VpnService`, but it isn't a real VPN. The tunnel
 For each lookup, SafeShield Kids does one of the following:
 - **Blocked name:** answers `0.0.0.0` / `::`.
 - **Search engine:** answers with the SafeSearch address (for example `forcesafesearch.google.com`).
-- **Anything else:** forwards the query to a family-safe resolver. If no family resolver can be reached, it falls back to the network's own DNS.
+- **Anything else:** forwards the query to the chosen DNS (a family-safe one by default). If it can't be reached, it falls back to the network's own DNS.
 
 The list is kept in a packed, sorted byte array, about 10 MB in memory with fast binary search.
 
@@ -76,7 +76,7 @@ Each release is tagged `vX.Y.Z` and must attach:
 - `SafeShield-Kids-vX.Y.Z.apk`
 - `blocklist.txt` and `adblock.txt`, because the app's weekly update downloads them from the latest release.
 
-The in-app updater finds the APK through GitHub's latest-release API (`SafeShield-Kids-*.apk`, or the old `KidShield-*.apk` name) and refuses it unless the asset has a SHA-256 digest that matches the download. Version 1.1.0 only knows the old name, so 1.2.x releases also attach the same APK as `KidShield-vX.Y.Z.apk`.
+The in-app updater finds the APK through GitHub's latest-release API (`SafeShield-Kids-*.apk`, or the old `KidShield-*.apk` name) and refuses it unless the asset has a SHA-256 digest that matches the download. Version 1.1.0 only knows the old name, so releases from 1.2.0 on also attach the same APK as `KidShield-vX.Y.Z.apk`.
 
 Changes are listed in [CHANGELOG.md](CHANGELOG.md).
 

@@ -5,9 +5,9 @@
 <h2>Features</h2>
 <ul>
 <li><b>Blocks adult sites</b> in every browser and app, on Wi-Fi and mobile data, using the StevenBlack and OISD lists.</li>
-<li><b>Forces SafeSearch</b> on Google (all country domains), Bing, DuckDuckGo and YouTube (moderate Restricted Mode).</li>
+<li><b>Forces SafeSearch</b> on Google (all country domains), Bing, DuckDuckGo and YouTube (moderate Restricted Mode, which also hides comments; parents can turn it off for YouTube).</li>
 <li><b>Closes common loopholes:</b> blocks secure DNS (DoH) servers, sends lookups to public DNS servers through the filter, and turns off Firefox's built-in secure DNS.</li>
-<li><b>Family DNS as a second layer:</b> lookups go to Cloudflare for Families (or CleanBrowsing / AdGuard Family), which block adult sites as well.</li>
+<li><b>Family DNS as a second layer:</b> lookups go to Cloudflare for Families (or CleanBrowsing / AdGuard Family), which block adult sites as well. Normal Google or Cloudflare DNS, or the network's own DNS, can be chosen instead.</li>
 <li><b>Hard to switch off:</b> starts on boot and after updates, restarts itself within seconds after a crash, and uses device admin to block uninstalling.</li>
 <li><b>Parent PIN</b> with a lockout after 5 wrong tries; the icon can be hidden and the app reopened by dialling <b>*#*#5437#*#*</b>.</li>
 <li><b>Guided setup</b> with a built-in self-test, including the extra steps for Xiaomi, Redmi and POCO phones.</li>

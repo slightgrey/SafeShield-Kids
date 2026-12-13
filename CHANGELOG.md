@@ -2,6 +2,12 @@
 
 Versions follow [Semantic Versioning](https://semver.org/). Each release is tagged `vX.Y.Z` on GitHub and ships `SafeShield-Kids-vX.Y.Z.apk` (`KidShield-vX.Y.Z.apk` up to 1.1.0), `blocklist.txt` and (from 1.1.0) `adblock.txt`. `versionCode` goes up by 1 for every release.
 
+## 1.3.0 — 2026-12-13
+
+- **YouTube comments can be shown.** New switch in Settings: YouTube Restricted Mode. It stays on by default, as before; turn it off to see comments. Google, Bing and DuckDuckGo keep SafeSearch either way.
+- **Normal DNS.** Settings → DNS now also offers Google DNS, Cloudflare DNS, or Off (the network's own DNS). The blocklist still applies with all of them; the family services add a second adult-site filter. CleanBrowsing and AdGuard Family restrict YouTube by themselves.
+- A DNS change now takes effect right away.
+
 ## 1.2.1 — 2026-12-11
 
 - Fixed: 1.2.0 crashed whenever a screen opened (Android 17), so the app couldn't be opened. Filtering kept working. 1.2.0 was withdrawn; update straight from 1.1.0 to 1.2.1.

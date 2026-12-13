@@ -48,7 +48,7 @@ class DashboardActivity : ParentActivity() {
     private fun stateKey(): String = listOf(
         VpnState.isRunning, VpnState.status, VpnState.detail, VpnState.alwaysOn, VpnState.lockdown, VpnState.networkFallback,
         Pause.isPaused(), Pause.remainingMinutes(), Stats.blockedToday(), Stats.adsBlockedToday(),
-        Prefs.adBlock, Prefs.upstream, Prefs.listCount, Prefs.adCount, Prefs.listUpdatedAt, Prefs.adUpdatedAt, Prefs.lastUpdateResult,
+        Prefs.adBlock, Prefs.upstream, Prefs.youtubeRestricted, Prefs.listCount, Prefs.adCount, Prefs.listUpdatedAt, Prefs.adUpdatedAt, Prefs.lastUpdateResult,
         BlocklistStore.mainSize, BlocklistStore.adsSize, AppUpdater.knownUpdate(),
         DeviceOwner.isAdminActive(this), DeviceOwner.isDeviceOwner(this), LauncherIcon.isHidden(this),
         PrivateDnsCheck.strictHostname(this),
@@ -97,10 +97,12 @@ class DashboardActivity : ParentActivity() {
                 } else {
                     text("Off — turn it on in Settings")
                 }
-                heading("Family DNS")
+                heading("YouTube Restricted Mode")
+                text(if (Prefs.youtubeRestricted) "On · comments are hidden" else "Off")
+                heading("DNS")
                 text(UpstreamProvider.byKey(Prefs.upstream).label)
                 if (VpnState.networkFallback) {
-                    alert("This network blocks the family DNS, so the network's own DNS is used. The blocklist still applies.",
+                    alert("This network blocks the chosen DNS, so the network's own DNS is used. The blocklist still applies.",
                         Tone.WARN)
                 }
             }

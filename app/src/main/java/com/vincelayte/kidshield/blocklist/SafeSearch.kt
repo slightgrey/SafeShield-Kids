@@ -7,8 +7,9 @@ package com.vincelayte.kidshield.blocklist
 class SafeSearch(googleDomains: Collection<String>) {
     private val google: Set<String> = googleDomains.map { it.lowercase() }.toHashSet()
 
-    fun target(name: String): String? {
-        FIXED[name]?.let { return it }
+    /** The safe host for [name], or null to leave it alone. [restrictYouTube] off leaves YouTube alone. */
+    fun target(name: String, restrictYouTube: Boolean = true): String? {
+        FIXED[name]?.let { return if (it == YOUTUBE_SAFE && !restrictYouTube) null else it }
         val bare = if (name.startsWith("www.")) name.substring(4) else name
         return if (bare in google) GOOGLE_SAFE else null
     }

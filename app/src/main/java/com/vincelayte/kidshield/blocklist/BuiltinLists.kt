@@ -35,7 +35,8 @@ object BuiltinLists {
     /**
      * Public resolver IPs routed into the tun (PRD §6). Plain DNS (UDP/53) to them is answered
      * by the filter; everything else (DoH on 443, DoT on 853) is rejected.
-     * The family resolvers KidShield itself uses as upstreams are deliberately absent.
+     * The family resolvers are deliberately absent. Our own lookups to the normal ones (Google,
+     * Cloudflare) still work when a parent picks them: the upstream sockets are protect()ed from the tun.
      */
     val ROUTED_V4 = listOf(
         "8.8.8.8/32", "8.8.4.4/32",                                   // Google

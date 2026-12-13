@@ -65,7 +65,9 @@ With the icon hidden, use any of these, then enter your PIN:
 - **Update the blocklist.** It also updates itself once a week.
 - **Block ads** in games and apps (Settings → Block ads in apps and games; off by default). It can't block YouTube ads, and "watch an ad for a reward" buttons in games stop working.
 - **About & updates:** check for a new version of SafeShield Kids and install it. The first time, Android asks you to allow "Install unknown apps" for SafeShield Kids. SafeShield Kids also shows a notification when a new version is out.
-- **Change PIN**, **show or hide the icon**, and choose the **upstream DNS** (the default, Cloudflare Family, is best for most families).
+- **YouTube Restricted Mode** (on by default) hides unsuitable videos and all comments. Turn it off in Settings if you want comments. Google, Bing and DuckDuckGo keep SafeSearch.
+- **DNS:** the default, Cloudflare for Families, is best for most families because it also blocks adult sites. You can choose normal Google or Cloudflare DNS, or turn it off to use the network's own DNS. The blocklist still works with all of them.
+- **Change PIN**, and **show or hide the icon**.
 
 ## 4. Recommended: Google Family Link
 
@@ -114,5 +116,6 @@ Open SafeShield Kids (see "How to reopen") → **Settings → Remove SafeShield 
 |---|---|
 | No internet after setup | Settings → VPN → SafeShield Kids gear → turn **Block connections without VPN OFF**. |
 | Adult sites still open | Check the key icon is showing. Turn Chrome's **Use secure DNS** off and **Private DNS** off. Then open SafeShield Kids → Run self-test. |
+| YouTube comments are missing | Settings → **YouTube Restricted Mode** → turn it off, then close YouTube completely and open it again. If DNS is set to CleanBrowsing or AdGuard Family, choose another one: they restrict YouTube by themselves. Comments also stay hidden on videos made for kids and on some supervised Google accounts. |
 | Key icon missing | Reopen SafeShield Kids and tap **Start protection** on the dashboard. Check Always-on VPN is still on. |
 | Forgot the PIN | There is no reset. Uninstall: deactivate SafeShield Kids under Settings → Security → Device admin apps, then uninstall it, then reinstall and set it up again. |

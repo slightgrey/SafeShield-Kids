@@ -26,6 +26,8 @@ object Prefs {
 
     // Filtering
     var upstream by string("upstream", "cloudflare")
+    /** Sends YouTube to its Restricted Mode address, which also hides comments. */
+    var youtubeRestricted by bool("youtube_restricted", true)
     var customBlock by string("custom_block", "")
     var allowList by string("allow_list", "")
     var pauseUntilElapsed by long("pause_until", 0L)

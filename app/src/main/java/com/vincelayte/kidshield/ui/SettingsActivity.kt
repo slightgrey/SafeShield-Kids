@@ -48,6 +48,20 @@ class SettingsActivity : ParentActivity() {
             }
 
             card {
+                val restricted = Prefs.youtubeRestricted
+                val dns = UpstreamProvider.byKey(Prefs.upstream)
+                heading("YouTube Restricted Mode")
+                status(if (restricted) Tone.OK else Tone.WARN, if (restricted) "Restricted Mode is on" else "Restricted Mode is off")
+                note("Hides YouTube videos that may be unsuitable for children. It also hides all comments. " +
+                    "Turn it off to see comments. Search engines keep SafeSearch either way.")
+                if (!restricted && dns.restrictsYouTube) {
+                    alert("${dns.label} restricts YouTube by itself, so comments stay hidden. Choose another DNS below.", Tone.WARN)
+                }
+                button(if (restricted) "Turn Restricted Mode off" else "Turn Restricted Mode on",
+                    style = if (restricted) ButtonStyle.TONAL else ButtonStyle.PRIMARY) { setYouTubeRestricted(!restricted) }
+            }
+
+            card {
                 heading("Always block")
                 note("One site per line, e.g. example.com (its subdomains are blocked too).")
                 val block = edit("example.com", Prefs.customBlock, multiline = true)
@@ -62,12 +76,15 @@ class SettingsActivity : ParentActivity() {
             }
 
             card {
-                heading("Family DNS")
-                note("Where lookups go after SafeShield Kids' own check. These services block adult sites too.")
+                heading("DNS")
+                note("Where lookups go after SafeShield Kids' own check. The family services also block adult sites, " +
+                    "as a second filter. With a normal DNS or Off, only SafeShield Kids' blocklist and SafeSearch apply.")
                 val providers = UpstreamProvider.entries
                 choice(providers.map { it.label }, providers.indexOfFirst { it.key == Prefs.upstream }) { i ->
                     Prefs.upstream = providers[i].key
-                    say("DNS set to ${providers[i].label}.")
+                    FilterVpnService.reload(activity)
+                    say(if (providers[i] == UpstreamProvider.NETWORK) "The network's own DNS is used now." else "DNS set to ${providers[i].label}.")
+                    render()
                 }
             }
 
@@ -132,6 +149,14 @@ class SettingsActivity : ParentActivity() {
             say(if (on) "Ad blocking on (%,d domains).".format(size) else "Ad blocking off.")
             render()
         }
+    }
+
+    private fun setYouTubeRestricted(on: Boolean) {
+        Prefs.youtubeRestricted = on
+        BlocklistStore.rebuild()
+        FilterVpnService.reload(this)
+        say("Restricted Mode ${if (on) "on" else "off"}. Close YouTube completely and open it again.")
+        render()
     }
 
     private fun saveList(text: String, allow: Boolean) {

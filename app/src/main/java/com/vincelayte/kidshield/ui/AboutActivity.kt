@@ -64,8 +64,8 @@ class AboutActivity : ParentActivity() {
                 text("StevenBlack/hosts porn-only list (MIT) and OISD NSFW (GPL-3.0, oisd.nl).")
                 heading("Ad list (optional)")
                 text("StevenBlack/hosts unified hosts (MIT) and OISD small (GPL-3.0).")
-                heading("Family DNS")
-                text("Cloudflare for Families, CleanBrowsing Family and AdGuard Family DNS. " +
+                heading("DNS")
+                text("Cloudflare for Families, CleanBrowsing Family, AdGuard Family, Google and Cloudflare DNS. " +
                     "SafeSearch uses Google's and YouTube's own restricted-mode addresses.")
                 note("Thanks to everyone who maintains these lists — they do the hard part.")
                 row(

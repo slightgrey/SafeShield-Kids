@@ -155,10 +155,10 @@ object BlocklistStore {
     /** Size of the stored ad list (loaded or not), for validating downloads. */
     fun storedAdCount(): Int = if (ads.size > 0) ads.size else Prefs.adCount
 
-    /** Re-reads the parent's custom lists (FR-4). Takes effect on the next query. */
+    /** Re-reads the parent's custom lists (FR-4) and the YouTube switch. Takes effect on the next query. */
     @Synchronized
     fun rebuild() {
-        policy = FilterPolicy(main, parseList(Prefs.customBlock), parseList(Prefs.allowList), safeSearch, ads)
+        policy = FilterPolicy(main, parseList(Prefs.customBlock), parseList(Prefs.allowList), safeSearch, ads, Prefs.youtubeRestricted)
     }
 
     fun parseList(text: String): Set<String> =

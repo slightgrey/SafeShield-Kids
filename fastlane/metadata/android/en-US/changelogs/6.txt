@@ -1,0 +1,1 @@
+New: turn YouTube Restricted Mode off to see comments (it stays on by default). New: choose normal Google or Cloudflare DNS, or the network's own DNS; the adult-site blocklist still applies. DNS changes now take effect right away.

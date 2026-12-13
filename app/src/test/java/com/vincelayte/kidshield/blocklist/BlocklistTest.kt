@@ -107,6 +107,22 @@ class BlocklistTest {
         assertEquals(Verdict.Forward, policy.decide("www.youtube.com", paused = true))
     }
 
+    @Test fun youtubeSwitchOffKeepsSearchSafe() {
+        val open = FilterPolicy(
+            main = set("bad.com"),
+            customBlock = emptySet(),
+            allow = emptySet(),
+            safeSearch = SafeSearch(listOf("google.com")),
+            restrictYouTube = false,
+        )
+        listOf("youtube.com", "www.youtube.com", "m.youtube.com", "youtubei.googleapis.com", "youtube.googleapis.com", "www.youtube-nocookie.com")
+            .forEach { assertEquals(it, Verdict.Forward, open.decide(it)) }
+        assertEquals(Verdict.Rewrite(SafeSearch.GOOGLE_SAFE), open.decide("www.google.com"))
+        assertEquals(Verdict.Rewrite(SafeSearch.BING_SAFE), open.decide("www.bing.com"))
+        assertEquals(Verdict.Rewrite(SafeSearch.DDG_SAFE), open.decide("duckduckgo.com"))
+        assertEquals(Verdict.Block, open.decide("bad.com"))
+    }
+
     @Test fun adBlocking() {
         val withAds = FilterPolicy(
             main = set("bad.com"),
