@@ -6,7 +6,7 @@ SafeShield Kids blocks adult websites on your child's Android phone and forces S
 
 *Formerly KidShield: renamed in 1.2.0. The package name is still `com.vincelayte.kidshield`, so existing installs update in place.*
 
-**[Download the latest APK](https://github.com/slightgrey/SafeShield-Kids/releases/latest)** · [App page](https://android.vincelayte.me/app/safeshield-kids/) · [Setup guide](INSTALL.md)
+**[Download the latest APK](https://github.com/slightgrey/SafeShield-Kids/releases/latest)** · [App page](https://android.vincelayte.me/app/safeshield-kids/) · [Setup guide](INSTALL.md) · [Blog post: how it works](https://blog.vincelayte.me/safeshield-kids-block-adult-websites-android/)
 
 <p align="center">
   <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/1.png" alt="Dashboard: protection active, sites and ads blocked today, YouTube Restricted Mode and DNS" width="150">
