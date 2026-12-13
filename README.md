@@ -9,11 +9,12 @@ SafeShield Kids blocks adult websites on your child's Android phone and forces S
 **[Download the latest APK](https://github.com/slightgrey/SafeShield-Kids/releases/latest)** · [App page](https://android.vincelayte.me/app/safeshield-kids/) · [Setup guide](INSTALL.md)
 
 <p align="center">
-  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/1.png" alt="Dashboard: protection active, sites and ads blocked today, blocklist, tamper protection" width="180">
-  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/2.png" alt="Settings: pause protection and ad blocking" width="180">
-  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/3.png" alt="About: in-app updates and credits" width="180">
-  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/4.png" alt="Setup wizard: self-test passed, optional ad blocking" width="180">
-  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/5.png" alt="Parent PIN screen" width="180">
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/1.png" alt="Dashboard: protection active, sites and ads blocked today, YouTube Restricted Mode and DNS" width="150">
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/2.png" alt="Settings: pause protection, ad blocking and YouTube Restricted Mode" width="150">
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/3.png" alt="Settings: DNS choices, from family services to normal DNS or off" width="150">
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/4.png" alt="About: in-app updates and credits" width="150">
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/5.png" alt="Setup wizard: self-test passed, optional ad blocking" width="150">
+  <img src="fastlane/metadata/android/en-US/images/phoneScreenshots/6.png" alt="Parent PIN screen" width="150">
 </p>
 
 ## Features
